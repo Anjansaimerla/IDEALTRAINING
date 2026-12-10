@@ -4,6 +4,7 @@ import logging
 import os
 import threading
 import time
+import zlib
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import timedelta, timezone
@@ -77,39 +78,44 @@ def _validate_jwt_secret_for_env() -> None:
 
 
 def _check_rate_limit(db: Session, key: str, max_calls: int, window_sec: float = 60.0) -> None:
-    now = utc_now()
-    if db.bind is not None and db.bind.dialect.name == "postgresql":
-        lock_id = 830000 + (abs(hash(key)) % 50000)
-        db.execute(text("SELECT pg_advisory_xact_lock(:lid)"), {"lid": lock_id})
+    try:
+        now = utc_now()
+        if db.bind is not None and db.bind.dialect.name == "postgresql":
+            lock_id = 830000 + (zlib.crc32(key.encode("utf-8")) % 50000)
+            db.execute(text("SELECT pg_advisory_xact_lock(:lid)"), {"lid": lock_id})
 
-    entry = db.query(RateLimitEntry).filter(RateLimitEntry.key == key).first()
-    if entry is None:
-        db.add(RateLimitEntry(key=key, window_start=now, count=1))
-        db.commit()
-        return
+        entry = db.query(RateLimitEntry).filter(RateLimitEntry.key == key).first()
+        if entry is None:
+            db.add(RateLimitEntry(key=key, window_start=now, count=1))
+            db.commit()
+            return
 
-    ws = (
-        entry.window_start
-        if entry.window_start.tzinfo is not None
-        else entry.window_start.replace(tzinfo=timezone.utc)
-    )
-    if (now - ws).total_seconds() >= window_sec:
-        entry.window_start = now
-        entry.count = 1
-        # Periodic cleanup of expired rate-limit entries
-        db.query(RateLimitEntry).filter(RateLimitEntry.window_start < now - timedelta(minutes=10)).delete(
-            synchronize_session=False
+        ws = (
+            entry.window_start
+            if entry.window_start.tzinfo is not None
+            else entry.window_start.replace(tzinfo=timezone.utc)
         )
-        db.commit()
-        return
+        if (now - ws).total_seconds() >= window_sec:
+            entry.window_start = now
+            entry.count = 1
+            db.query(RateLimitEntry).filter(RateLimitEntry.window_start < now - timedelta(minutes=10)).delete(
+                synchronize_session=False
+            )
+            db.commit()
+            return
 
-    if entry.count >= max_calls:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many requests. Please wait a moment and try again.",
-        )
-    entry.count += 1
-    db.commit()
+        if entry.count >= max_calls:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many requests. Please wait a moment and try again.",
+            )
+        entry.count += 1
+        db.commit()
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("Rate-limit check skipped due to DB error: %s", type(exc).__name__)
+        db.rollback()
 
 
 @asynccontextmanager

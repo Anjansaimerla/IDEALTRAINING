@@ -242,6 +242,7 @@ def init_db() -> None:
                     "CREATE UNIQUE INDEX IF NOT EXISTS uq_question_sec_subj_stmt_hash ON questions (section, subject, statement_hash) WHERE statement_hash IS NOT NULL",
                     "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS last_started_at TIMESTAMPTZ",
                     "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS extra_attempts INTEGER NOT NULL DEFAULT 0",
+                    "CREATE TABLE IF NOT EXISTS rate_limits (key VARCHAR(150) PRIMARY KEY, window_start TIMESTAMPTZ NOT NULL DEFAULT NOW(), count INTEGER NOT NULL DEFAULT 1)",
                     "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS draft_state JSON",
                     "UPDATE exam_student_access SET draft_state = NULL WHERE last_started_at IS NULL AND draft_state IS NOT NULL",
                     "ALTER TABLE exams ADD COLUMN IF NOT EXISTS parent_exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL",
