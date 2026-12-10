@@ -744,12 +744,33 @@ function startArenaCountdown(totalSeconds) {
     }
     renderClock();
   }, 1000);
+
+  if (state.arenaStatusInterval) clearInterval(state.arenaStatusInterval);
+  const activeExamId = state.activeArena?.exam_id;
+  if (activeExamId) {
+    state.arenaStatusInterval = setInterval(async () => {
+      if (!state.activeArena || state.activeArena.exam_id !== activeExamId || state.activeArena._submitting) return;
+      try {
+        const st = await apiFetch(`/api/student/exams/${activeExamId}/status`);
+        if (st && st.active === false) {
+          stopArenaTimer();
+          exitExamArena();
+          showToast(st.reason || "Exam access was cancelled by the administrator.", "error");
+          await loadStudentDashboard();
+        }
+      } catch (_) {}
+    }, 4000);
+  }
 }
 
 function stopArenaTimer() {
   if (state.timerInterval) {
     clearInterval(state.timerInterval);
     state.timerInterval = null;
+  }
+  if (state.arenaStatusInterval) {
+    clearInterval(state.arenaStatusInterval);
+    state.arenaStatusInterval = null;
   }
 }
 
@@ -1673,12 +1694,12 @@ function stopMonitorPolling() {
 
 function renderLiveMonitorBody(data) {
   $("modal-title").textContent = `Live Exam Monitor · ${data.title}`;
-  $("modal-sub").textContent = `${data.students.length} allowed candidate(s) · Auto-refreshing every 3.5s`;
+  $("modal-sub").textContent = `${data.students.length} candidate(s) · Auto-refreshing every 3.5s`;
   $("modal-body").innerHTML = data.students.length
     ? `<div class="table-wrap">
         <table class="data-table">
           <thead>
-            <tr><th>Reg No</th><th>Name</th><th>Status</th><th>Attempts</th><th>Apt / Soft / Subj</th><th>Best</th></tr>
+            <tr><th>Reg No</th><th>Name</th><th>Status</th><th>Attempts</th><th>Apt / Soft / Subj</th><th>Best</th><th>Actions</th></tr>
           </thead>
           <tbody>
             ${data.students
@@ -1687,10 +1708,28 @@ function renderLiveMonitorBody(data) {
                 <tr>
                   <td class="mono tabular">${escapeHtml(s.reg_no)}</td>
                   <td>${escapeHtml(s.name)}</td>
-                  <td><span class="pill ${s.live_status === "Submitted" ? "pill-success" : s.live_status === "In Progress" ? "pill-accent" : "pill-muted"}">${s.live_status}</span></td>
+                  <td><span class="pill ${
+                    s.live_status === "Submitted"
+                      ? "pill-success"
+                      : s.live_status === "In Progress"
+                        ? "pill-accent"
+                        : s.live_status === "Cancelled"
+                          ? "pill-danger"
+                          : "pill-muted"
+                  }">${s.live_status}</span></td>
                   <td class="mono tabular">${s.attempts_used}/${s.max_attempts}</td>
                   <td class="mono tabular">${s.apt ?? 0} / ${s.soft ?? 0} / ${s.subj ?? 0}</td>
                   <td class="mono tabular"><strong>${s.best_score}%</strong></td>
+                  <td>
+                    <div class="inline-controls">
+                      ${
+                        s.is_allowed
+                          ? `<button class="btn btn-danger btn-xs" type="button" data-mon-cancel="${s.student_id}">Cancel</button>
+                             <button class="btn btn-ghost btn-xs" type="button" data-mon-regrant="${s.student_id}">+1 Attempt</button>`
+                          : `<button class="btn btn-success btn-xs" type="button" data-mon-regrant="${s.student_id}">Re-Grant</button>`
+                      }
+                    </div>
+                  </td>
                 </tr>
               `
               )
@@ -1699,6 +1738,34 @@ function renderLiveMonitorBody(data) {
         </table>
       </div>`
     : `<p class="card-sub">No students assigned to this exam.</p>`;
+
+  $("modal-body").querySelectorAll("[data-mon-cancel]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const sid = Number(btn.dataset.monCancel);
+      try {
+        await apiFetch(`/api/admin/exams/${data.exam_id}/students/${sid}/cancel`, { method: "POST" });
+        showToast("Student exam access cancelled in real time.", "info");
+        const fresh = await apiFetch(`/api/admin/exams/${data.exam_id}/monitor`);
+        renderLiveMonitorBody(fresh);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  });
+
+  $("modal-body").querySelectorAll("[data-mon-regrant]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const sid = Number(btn.dataset.monRegrant);
+      try {
+        const res = await apiFetch(`/api/admin/exams/${data.exam_id}/students/${sid}/regrant`, { method: "POST" });
+        showToast(`Permission granted (Max attempts: ${res.max_attempts}).`, "success");
+        const fresh = await apiFetch(`/api/admin/exams/${data.exam_id}/monitor`);
+        renderLiveMonitorBody(fresh);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  });
 }
 
 async function openLiveMonitorModal(examId) {

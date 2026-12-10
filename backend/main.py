@@ -1770,6 +1770,10 @@ def bulk_upload_questions(
     return {"inserted": inserted, "skipped": skipped}
 
 
+def _effective_max_attempts(exam: Exam, access: ExamStudentAccess) -> int:
+    return int(exam.max_attempts) + int(getattr(access, "extra_attempts", 0) or 0)
+
+
 @app.get("/api/admin/exams/{exam_id}/monitor")
 def monitor_exam_live(
     exam_id: int,
@@ -1783,8 +1787,8 @@ def monitor_exam_live(
     rows = (
         db.query(ExamStudentAccess, User)
         .join(User, User.id == ExamStudentAccess.student_id)
-        .filter(ExamStudentAccess.exam_id == exam_id, ExamStudentAccess.is_allowed.is_(True))
-        .order_by(ExamStudentAccess.best_score.desc(), User.reg_no.asc())
+        .filter(ExamStudentAccess.exam_id == exam_id)
+        .order_by(ExamStudentAccess.is_allowed.desc(), ExamStudentAccess.best_score.desc(), User.reg_no.asc())
         .all()
     )
 
@@ -1842,9 +1846,13 @@ def monitor_exam_live(
     for acc, stu in rows:
         sub_cnt, sub_best = sub_stats.get(stu.id, (0, 0.0))
         completed_attempts = max(acc.attempts_used, sub_cnt)
+        eff_max = _effective_max_attempts(exam, acc)
         best_score = round(max(acc.best_score, sub_best), 2)
 
-        if acc.last_started_at is not None and not exam.is_finished and not acc.is_qualified and completed_attempts < exam.max_attempts:
+        if not acc.is_allowed:
+            live_status = "Cancelled"
+            apt_cnt, soft_cnt, subj_cnt = 0, 0, 0
+        elif acc.last_started_at is not None and not exam.is_finished and completed_attempts < eff_max and (not acc.is_qualified or (acc.extra_attempts or 0) > 0):
             live_status = "In Progress"
             draft_answers = (acc.draft_state or {}).get("answers", {}) if isinstance(acc.draft_state, dict) else {}
             apt_cnt, soft_cnt, subj_cnt = _count_section_attempts(acc.assigned_question_ids or [], draft_answers)
@@ -1864,9 +1872,10 @@ def monitor_exam_live(
                 "name": stu.name,
                 "branch": stu.branch,
                 "sec": stu.sec,
+                "is_allowed": acc.is_allowed,
                 "live_status": live_status,
                 "attempts_used": completed_attempts,
-                "max_attempts": exam.max_attempts,
+                "max_attempts": eff_max,
                 "apt": apt_cnt,
                 "soft": soft_cnt,
                 "subj": subj_cnt,
@@ -1879,6 +1888,71 @@ def monitor_exam_live(
             }
         )
     return {"exam_id": exam.id, "title": exam.title, "students": out}
+
+
+@app.post("/api/admin/exams/{exam_id}/students/{student_id}/cancel")
+def cancel_student_exam_access(
+    exam_id: int,
+    student_id: int,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    access = (
+        db.query(ExamStudentAccess)
+        .filter(ExamStudentAccess.exam_id == exam_id, ExamStudentAccess.student_id == student_id)
+        .with_for_update()
+        .first()
+    )
+    if not access:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student access record not found for this exam.")
+    access.is_allowed = False
+    access.last_started_at = None
+    access.draft_state = None
+    db.commit()
+    return {"cancelled": True, "exam_id": exam_id, "student_id": student_id}
+
+
+@app.post("/api/admin/exams/{exam_id}/students/{student_id}/regrant")
+def regrant_student_exam_access(
+    exam_id: int,
+    student_id: int,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    exam = db.query(Exam).filter(Exam.id == exam_id).first()
+    if not exam:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exam not found.")
+
+    access = (
+        db.query(ExamStudentAccess)
+        .filter(ExamStudentAccess.exam_id == exam_id, ExamStudentAccess.student_id == student_id)
+        .with_for_update()
+        .first()
+    )
+    if not access:
+        access = ExamStudentAccess(exam_id=exam_id, student_id=student_id, is_allowed=True)
+        db.add(access)
+        db.flush()
+    else:
+        access.is_allowed = True
+
+    sub_cnt = (
+        db.query(ExamSubmission)
+        .filter(ExamSubmission.exam_id == exam_id, ExamSubmission.student_id == student_id)
+        .count()
+    )
+    completed_attempts = max(access.attempts_used, sub_cnt)
+    eff_max = _effective_max_attempts(exam, access)
+    if completed_attempts >= eff_max or access.is_qualified:
+        access.extra_attempts = int(access.extra_attempts or 0) + 1
+
+    db.commit()
+    return {
+        "regranted": True,
+        "exam_id": exam_id,
+        "student_id": student_id,
+        "max_attempts": _effective_max_attempts(exam, access),
+    }
 
 
 # --- Student Exam Flow ---
@@ -1915,6 +1989,8 @@ def list_student_exams(
     for ex, acc in rows:
         sub_cnt, sub_best = sub_stats.get(ex.id, (0, 0.0))
         completed_attempts = max(acc.attempts_used, sub_cnt)
+        eff_max = _effective_max_attempts(ex, acc)
+        can_retake = (not acc.is_qualified) or (int(acc.extra_attempts or 0) > 0)
         best_score = round(max(acc.best_score, sub_best), 2)
         result.append(
             {
@@ -1924,21 +2000,21 @@ def list_student_exams(
                 "round_number": ex.round_number,
                 "difficulty": ROUND_DIFFICULTY_MAP[ex.round_number],
                 "qualification_mark": ex.qualification_mark,
-                "max_attempts": ex.max_attempts,
+                "max_attempts": eff_max,
                 "aptitude_count": ex.aptitude_count,
                 "soft_skills_count": ex.soft_skills_count,
                 "subject_count": ex.subject_count,
                 "marks_per_question": ex.marks_per_question,
                 "duration_minutes": ex.duration_minutes,
                 "attempts_used": completed_attempts,
-                "attempts_remaining": max(0, ex.max_attempts - completed_attempts),
+                "attempts_remaining": max(0, eff_max - completed_attempts),
                 "best_score": best_score,
                 "best_aptitude_score": acc.best_aptitude_score,
                 "best_soft_skills_score": acc.best_soft_skills_score,
                 "best_subject_score": acc.best_subject_score,
                 "is_qualified": acc.is_qualified,
                 "is_finished": ex.is_finished,
-                "in_progress": acc.last_started_at is not None and not ex.is_finished and not acc.is_qualified and completed_attempts < ex.max_attempts,
+                "in_progress": acc.last_started_at is not None and not ex.is_finished and can_retake and completed_attempts < eff_max,
                 "questions_ready": ex.questions_ready,
                 "is_round_unlocked": student.current_unlocked_round >= ex.round_number,
                 "can_start": (
@@ -1946,8 +2022,8 @@ def list_student_exams(
                     and not ex.is_finished
                     and ex.questions_ready
                     and student.current_unlocked_round >= ex.round_number
-                    and not acc.is_qualified
-                    and completed_attempts < ex.max_attempts
+                    and can_retake
+                    and completed_attempts < eff_max
                 ),
             }
         )
@@ -1989,7 +2065,7 @@ def start_student_exam(
     )
     if not access:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You are not allowed in this exam.")
-    if access.is_qualified:
+    if access.is_qualified and int(access.extra_attempts or 0) <= 0:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You have already finished and qualified this exam.")
     sub_count = (
         db.query(ExamSubmission)
@@ -1997,7 +2073,8 @@ def start_student_exam(
         .count()
     )
     completed_attempts = max(access.attempts_used, sub_count)
-    if completed_attempts >= exam.max_attempts:
+    eff_max = _effective_max_attempts(exam, access)
+    if completed_attempts >= eff_max:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Maximum attempts reached.")
 
     assigned_ids = access.assigned_question_ids or []
@@ -2082,7 +2159,7 @@ def start_student_exam(
         round_number=exam.round_number,
         difficulty=ROUND_DIFFICULTY_MAP[exam.round_number],
         attempt_number=completed_attempts + 1,
-        max_attempts=exam.max_attempts,
+        max_attempts=eff_max,
         qualification_mark=exam.qualification_mark,
         marks_per_question=exam.marks_per_question,
         duration_minutes=exam.duration_minutes,
@@ -2108,6 +2185,28 @@ def start_student_exam(
     )
 
 
+@app.get("/api/student/exams/{exam_id}/status")
+def get_student_exam_live_status(
+    exam_id: int,
+    student: User = Depends(require_student),
+    db: Session = Depends(get_db),
+):
+    exam = db.query(Exam).filter(Exam.id == exam_id).first()
+    if not exam or exam.is_finished or not exam.is_active:
+        return {"active": False, "reason": "Exam was paused or ended by the administrator."}
+    access = (
+        db.query(ExamStudentAccess)
+        .filter(
+            ExamStudentAccess.exam_id == exam_id,
+            ExamStudentAccess.student_id == student.id,
+        )
+        .first()
+    )
+    if not access or not access.is_allowed:
+        return {"active": False, "reason": "Your exam access was cancelled by the administrator."}
+    return {"active": True}
+
+
 @app.post("/api/student/exams/{exam_id}/progress")
 def save_student_exam_progress(
     exam_id: int,
@@ -2127,7 +2226,7 @@ def save_student_exam_progress(
         )
         .first()
     )
-    if not access or access.is_qualified or access.attempts_used >= exam.max_attempts:
+    if not access or access.attempts_used >= _effective_max_attempts(exam, access) or (access.is_qualified and int(access.extra_attempts or 0) <= 0):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No active attempt.")
     if access.last_started_at is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Exam attempt has not been started.")
@@ -2175,7 +2274,7 @@ def submit_student_exam(
     )
     if not access:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Exam access denied.")
-    if access.attempts_used >= exam.max_attempts:
+    if access.attempts_used >= _effective_max_attempts(exam, access):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Maximum attempts reached.")
     if not access.assigned_question_ids:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Start the exam before submitting.")
@@ -2256,7 +2355,7 @@ def submit_student_exam(
         "submission_id": submission.id,
         "exam_id": exam.id,
         "attempt_number": submission.attempt_number,
-        "attempts_remaining": max(0, exam.max_attempts - access.attempts_used),
+        "attempts_remaining": max(0, _effective_max_attempts(exam, access) - access.attempts_used),
         "score": score,
         "total_marks": cbt["total_marks"],
         "max_marks": cbt["max_marks"],

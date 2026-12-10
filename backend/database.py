@@ -130,6 +130,7 @@ class ExamStudentAccess(Base):
     student_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     assigned_question_ids = Column(JSON, nullable=False, default=list)
     attempts_used = Column(Integer, nullable=False, default=0)
+    extra_attempts = Column(Integer, nullable=False, default=0)
     best_score = Column(Float, nullable=False, default=0.0)
     best_aptitude_score = Column(Float, nullable=False, default=0.0)
     best_soft_skills_score = Column(Float, nullable=False, default=0.0)
@@ -240,6 +241,7 @@ def init_db() -> None:
                     "ALTER TABLE questions DROP CONSTRAINT IF EXISTS uq_question_subject_diff_title",
                     "CREATE UNIQUE INDEX IF NOT EXISTS uq_question_sec_subj_stmt_hash ON questions (section, subject, statement_hash) WHERE statement_hash IS NOT NULL",
                     "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS last_started_at TIMESTAMPTZ",
+                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS extra_attempts INTEGER NOT NULL DEFAULT 0",
                     "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS draft_state JSON",
                     "UPDATE exam_student_access SET draft_state = NULL WHERE last_started_at IS NULL AND draft_state IS NOT NULL",
                     "ALTER TABLE exams ADD COLUMN IF NOT EXISTS parent_exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL",
