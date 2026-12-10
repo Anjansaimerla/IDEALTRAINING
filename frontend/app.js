@@ -471,11 +471,17 @@ async function startExamArena(examId, isResume = false) {
     let remainingSec = (data.duration_minutes || 30) * 60;
     if (data.started_at) {
       const elapsedSec = Math.floor((Date.now() - Date.parse(data.started_at)) / 1000);
-      remainingSec = Math.max(1, remainingSec - Math.max(0, elapsedSec));
+      remainingSec = remainingSec - Math.max(0, elapsedSec);
     }
     renderCbtArena();
-    startArenaCountdown(remainingSec);
     enableCbtLockdown();
+    if (remainingSec <= 0) {
+      $("arena-timer").textContent = "00:00:00";
+      showToast("Time expired — auto-submitting CBT assessment.", "info");
+      await submitExamArena(true);
+      return;
+    }
+    startArenaCountdown(remainingSec);
   } catch (err) {
     sessionStorage.removeItem("it_cbt_active");
     showToast(err.message, "error");
@@ -937,7 +943,8 @@ function openSubmitConfirmModal() {
 }
 
 async function submitExamArena(isAuto = false) {
-  if (!state.activeArena) return;
+  if (!state.activeArena || state.activeArena._submitting) return;
+  state.activeArena._submitting = true;
   syncCurrentInputToState();
   const answers = { ...state.activeArena.answers };
   const examId = state.activeArena.exam_id;
@@ -955,6 +962,7 @@ async function submitExamArena(isAuto = false) {
     showPostTestScorecardModal(res);
     if (isAuto) showToast("Time expired — assessment auto-submitted.", "info");
   } catch (err) {
+    if (state.activeArena) state.activeArena._submitting = false;
     showToast(err.message, "error");
   } finally {
     $("arena-submit-btn").disabled = false;
@@ -2408,7 +2416,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("cbt-return-fs-btn")?.addEventListener("click", () => {
     requestCbtFullscreen();
   });
-  $("arena-submit-btn").addEventListener("click", openSubmitConfirmModal);
+  $("arena-submit-btn").addEventListener("click", () => submitExamArena(false));
   $("cbt-prev-btn").addEventListener("click", () => handleCbtAction("prev"));
   $("cbt-next-btn").addEventListener("click", () => handleCbtAction("next"));
   $("cbt-save-next-btn").addEventListener("click", () => handleCbtAction("save-next"));

@@ -455,12 +455,12 @@ textarea.code-editor { font-family: var(--font-mono); font-size: 0.84rem; min-he
 .data-table tbody tr:hover { background: #F8FAFC; }
 
 /* Modal */
-.modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); display: grid; place-items: center; padding: 1.5rem; z-index: 50; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); display: grid; place-items: center; padding: 1.5rem; z-index: 1200; }
 .modal-card { width: 100%; max-width: 820px; max-height: 85vh; display: flex; flex-direction: column; }
 .modal-body { overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem; }
 
 /* Toast */
-#toast-container { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 100; display: flex; flex-direction: column; gap: 0.5rem; }
+#toast-container { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 1300; display: flex; flex-direction: column; gap: 0.5rem; }
 .toast { background: #FFFFFF; border: 1px solid var(--border-subtle); border-left: 4px solid var(--nta-blue); color: var(--text-primary); padding: 0.7rem 1rem; border-radius: var(--radius-sm); font-size: 0.84rem; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); max-width: 360px; }
 .toast.error { border-left-color: var(--nta-red); }
 .toast.success { border-left-color: var(--nta-green); }
