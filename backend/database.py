@@ -220,43 +220,48 @@ def seed_admin(db: Session) -> None:
 
 
 def init_db() -> None:
-    Base.metadata.create_all(bind=engine)
-    with engine.begin() as conn:
-        migrations = [
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS is_finished BOOLEAN NOT NULL DEFAULT FALSE",
-            "ALTER TABLE users ADD COLUMN IF NOT EXISTS plain_password VARCHAR(20)",
-            "ALTER TABLE questions ADD COLUMN IF NOT EXISTS section VARCHAR(40) NOT NULL DEFAULT 'Subject'",
-            "ALTER TABLE questions ADD COLUMN IF NOT EXISTS statement_hash VARCHAR(64)",
-            "ALTER TABLE questions ADD COLUMN IF NOT EXISTS options JSON",
-            "ALTER TABLE questions ADD COLUMN IF NOT EXISTS explanation TEXT",
-            "ALTER TABLE questions DROP CONSTRAINT IF EXISTS uq_question_subject_diff_title",
-            "CREATE UNIQUE INDEX IF NOT EXISTS uq_question_sec_subj_stmt_hash ON questions (section, subject, statement_hash) WHERE statement_hash IS NOT NULL",
-            "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS last_started_at TIMESTAMPTZ",
-            "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS draft_state JSON",
-            "UPDATE exam_student_access SET draft_state = NULL WHERE last_started_at IS NULL AND draft_state IS NOT NULL",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS parent_exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS batch_number INTEGER NOT NULL DEFAULT 1",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS extra_pool_question_ids JSON NOT NULL DEFAULT '[]'",
-            "UPDATE questions SET is_ready = FALSE WHERE options IS NULL",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS aptitude_count INTEGER NOT NULL DEFAULT 2",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS soft_skills_count INTEGER NOT NULL DEFAULT 2",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS subject_count INTEGER NOT NULL DEFAULT 2",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS marks_per_question DOUBLE PRECISION NOT NULL DEFAULT 4.0",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS duration_minutes INTEGER NOT NULL DEFAULT 30",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS aptitude_cutoff DOUBLE PRECISION",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS soft_skills_cutoff DOUBLE PRECISION",
-            "ALTER TABLE exams ADD COLUMN IF NOT EXISTS subject_cutoff DOUBLE PRECISION",
-            "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_aptitude_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-            "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_soft_skills_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-            "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_subject_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-            "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS aptitude_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-            "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS soft_skills_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-            "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS subject_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-        ]
-        for stmt in migrations:
-            conn.execute(text(stmt))
-    db = SessionLocal()
-    try:
-        seed_admin(db)
-    finally:
-        db.close()
+    with engine.connect() as lock_conn:
+        lock_conn.execute(text("SELECT pg_advisory_lock(847291)"))
+        try:
+            Base.metadata.create_all(bind=engine)
+            with engine.begin() as conn:
+                migrations = [
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS is_finished BOOLEAN NOT NULL DEFAULT FALSE",
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS plain_password VARCHAR(20)",
+                    "ALTER TABLE questions ADD COLUMN IF NOT EXISTS section VARCHAR(40) NOT NULL DEFAULT 'Subject'",
+                    "ALTER TABLE questions ADD COLUMN IF NOT EXISTS statement_hash VARCHAR(64)",
+                    "ALTER TABLE questions ADD COLUMN IF NOT EXISTS options JSON",
+                    "ALTER TABLE questions ADD COLUMN IF NOT EXISTS explanation TEXT",
+                    "ALTER TABLE questions DROP CONSTRAINT IF EXISTS uq_question_subject_diff_title",
+                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_question_sec_subj_stmt_hash ON questions (section, subject, statement_hash) WHERE statement_hash IS NOT NULL",
+                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS last_started_at TIMESTAMPTZ",
+                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS draft_state JSON",
+                    "UPDATE exam_student_access SET draft_state = NULL WHERE last_started_at IS NULL AND draft_state IS NOT NULL",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS parent_exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS batch_number INTEGER NOT NULL DEFAULT 1",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS extra_pool_question_ids JSON NOT NULL DEFAULT '[]'",
+                    "UPDATE questions SET is_ready = FALSE WHERE options IS NULL",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS aptitude_count INTEGER NOT NULL DEFAULT 2",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS soft_skills_count INTEGER NOT NULL DEFAULT 2",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS subject_count INTEGER NOT NULL DEFAULT 2",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS marks_per_question DOUBLE PRECISION NOT NULL DEFAULT 4.0",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS duration_minutes INTEGER NOT NULL DEFAULT 30",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS aptitude_cutoff DOUBLE PRECISION",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS soft_skills_cutoff DOUBLE PRECISION",
+                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS subject_cutoff DOUBLE PRECISION",
+                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_aptitude_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
+                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_soft_skills_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
+                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_subject_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
+                    "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS aptitude_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
+                    "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS soft_skills_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
+                    "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS subject_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
+                ]
+                for stmt in migrations:
+                    conn.execute(text(stmt))
+            db = SessionLocal()
+            try:
+                seed_admin(db)
+            finally:
+                db.close()
+        finally:
+            lock_conn.execute(text("SELECT pg_advisory_unlock(847291)"))
