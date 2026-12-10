@@ -475,6 +475,7 @@ async function startExamArena(examId, isResume = false) {
     }
     renderCbtArena();
     startArenaCountdown(remainingSec);
+    enableCbtLockdown();
   } catch (err) {
     sessionStorage.removeItem("it_cbt_active");
     showToast(err.message, "error");
@@ -746,8 +747,135 @@ function stopArenaTimer() {
   }
 }
 
+let cbtLockdownCleanup = null;
+
+function requestCbtFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen) {
+    el.requestFullscreen().catch(() => {
+      // Browser may block automatic fullscreen on page reload without user gesture; overlay prompts user
+      if (state.activeArena) {
+        $("cbt-fullscreen-overlay")?.classList.remove("hidden");
+      }
+    });
+  }
+}
+
+function updateProctorPill() {
+  const pill = $("cbt-proctor-pill");
+  if (!pill || !state.activeArena) return;
+  const v = state.activeArena.violations || 0;
+  pill.textContent = `Proctored · Warnings: ${v}/3`;
+  pill.classList.remove("hidden");
+  pill.classList.toggle("pill-danger", v >= 2);
+  pill.classList.toggle("pill-warning", v < 2);
+}
+
+function recordProctoringViolation(reason) {
+  if (!state.activeArena || state.activeArena.submitting) return;
+  const now = Date.now();
+  if (state.activeArena.lastViolationAt && now - state.activeArena.lastViolationAt < 1200) return;
+  state.activeArena.lastViolationAt = now;
+  state.activeArena.violations = (state.activeArena.violations || 0) + 1;
+  const v = state.activeArena.violations;
+  updateProctorPill();
+
+  if (v >= 3) {
+    showToast(`${reason}. Maximum warnings (3/3) reached — auto-submitting exam.`, "error");
+    state.activeArena.submitting = true;
+    submitExamArena(true);
+    return;
+  }
+  showToast(`Warning ${v}/3: ${reason}. Tab switching & exiting fullscreen are prohibited.`, "error");
+}
+
+function enableCbtLockdown() {
+  disableCbtLockdown();
+  if (!state.activeArena) return;
+  state.activeArena.violations = state.activeArena.violations || 0;
+  state.activeArena.submitting = false;
+  document.body.classList.add("cbt-lockdown");
+  updateProctorPill();
+  requestCbtFullscreen();
+
+  const blockAction = (e) => {
+    if (!state.activeArena) return;
+    e.preventDefault();
+    showToast("Copy, paste, selection, and right-click are disabled during the exam.", "error");
+  };
+
+  const blockKeys = (e) => {
+    if (!state.activeArena) return;
+    const key = (e.key || "").toLowerCase();
+    const ctrlOrCmd = e.ctrlKey || e.metaKey;
+    const isDevTools =
+      e.key === "F12" ||
+      (ctrlOrCmd && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+      (ctrlOrCmd && ["u", "c", "v", "x", "a", "s", "p"].includes(key));
+    if (isDevTools) {
+      e.preventDefault();
+      e.stopPropagation();
+      showToast("Keyboard shortcuts and developer tools are disabled during the exam.", "error");
+    }
+  };
+
+  const onVisibilityChange = () => {
+    if (document.hidden && state.activeArena) {
+      recordProctoringViolation("Tab switch or minimized window detected");
+    }
+  };
+
+  const onWindowBlur = () => {
+    if (state.activeArena && !document.hidden) {
+      recordProctoringViolation("Window focus lost");
+    }
+  };
+
+  const onFullscreenChange = () => {
+    if (!state.activeArena) return;
+    if (!document.fullscreenElement) {
+      $("cbt-fullscreen-overlay")?.classList.remove("hidden");
+      recordProctoringViolation("Exited fullscreen mode");
+    } else {
+      $("cbt-fullscreen-overlay")?.classList.add("hidden");
+    }
+  };
+
+  ["copy", "cut", "paste", "contextmenu", "selectstart", "dragstart"].forEach((evt) => {
+    document.addEventListener(evt, blockAction, true);
+  });
+  document.addEventListener("keydown", blockKeys, true);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("blur", onWindowBlur);
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+
+  cbtLockdownCleanup = () => {
+    ["copy", "cut", "paste", "contextmenu", "selectstart", "dragstart"].forEach((evt) => {
+      document.removeEventListener(evt, blockAction, true);
+    });
+    document.removeEventListener("keydown", blockKeys, true);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.removeEventListener("blur", onWindowBlur);
+    document.removeEventListener("fullscreenchange", onFullscreenChange);
+  };
+}
+
+function disableCbtLockdown() {
+  if (cbtLockdownCleanup) {
+    cbtLockdownCleanup();
+    cbtLockdownCleanup = null;
+  }
+  document.body.classList.remove("cbt-lockdown");
+  $("cbt-fullscreen-overlay")?.classList.add("hidden");
+  $("cbt-proctor-pill")?.classList.add("hidden");
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
 function exitExamArena() {
   stopArenaTimer();
+  disableCbtLockdown();
   state.activeArena = null;
   sessionStorage.removeItem("it_cbt_active");
   $("stu-exam-arena").classList.add("hidden");
@@ -2277,6 +2405,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $("inst-begin-btn").addEventListener("click", beginExamFromInstructions);
 
   $("arena-cancel-btn").addEventListener("click", exitExamArena);
+  $("cbt-return-fs-btn")?.addEventListener("click", () => {
+    requestCbtFullscreen();
+  });
   $("arena-submit-btn").addEventListener("click", openSubmitConfirmModal);
   $("cbt-prev-btn").addEventListener("click", () => handleCbtAction("prev"));
   $("cbt-next-btn").addEventListener("click", () => handleCbtAction("next"));

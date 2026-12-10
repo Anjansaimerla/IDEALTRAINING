@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/static/styles.css?v=20261209_2" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261210_4" />
 </head>
 <body>
   <div id="toast-container" aria-live="polite"></div>
@@ -210,6 +210,7 @@
           <div class="inline-controls mb-1">
             <strong id="arena-title" class="card-title">Assessment</strong>
             <span id="arena-cutoff-pill" class="pill pill-muted mono tabular">Cutoff: 60%</span>
+            <span id="cbt-proctor-pill" class="pill pill-warning mono tabular hidden">Proctored · Warnings: 0/3</span>
           </div>
 
           <!-- 3-Section Tabs Bar -->
@@ -808,6 +809,19 @@
     </div>
   </div>
 
+  <!-- CBT FULLSCREEN LOCKDOWN OVERLAY -->
+  <div id="cbt-fullscreen-overlay" class="cbt-fullscreen-overlay hidden" role="dialog" aria-modal="true">
+    <div class="card modal-card" style="max-width: 460px; text-align: center;">
+      <h3 class="card-title">Fullscreen Required</h3>
+      <p id="cbt-fullscreen-msg" class="card-sub mt-1">
+        Exiting fullscreen or switching tabs is prohibited during the assessment. Return to fullscreen immediately to continue.
+      </p>
+      <div class="mt-2">
+        <button id="cbt-return-fs-btn" class="btn btn-primary btn-full" type="button">Return to Fullscreen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL -->
   <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="card modal-card">
@@ -822,6 +836,6 @@
     </div>
   </div>
 
-  <script type="module" src="/static/app.js?v=20261210_3"></script>
+  <script type="module" src="/static/app.js?v=20261210_4"></script>
 </body>
 </html>
