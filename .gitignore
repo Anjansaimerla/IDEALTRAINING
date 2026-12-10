@@ -1,0 +1,21 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local DB & Dumps
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+
+# Python & IDE
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.DS_Store

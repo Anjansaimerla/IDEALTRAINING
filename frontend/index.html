@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDEAL INSTITUTE OF TECHNOLOGY — Placement Training Assessment</title>
+  <link rel="icon" type="image/jpeg" href="/static/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css?v=20261209_2" />
+</head>
+<body>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- AUTH GATEWAY -->
+  <main id="auth-view" class="auth-shell">
+    <div class="auth-brand">
+      <img src="/static/logo.jpg" alt="Ideal Institute of Technology Logo" class="brand-logo" />
+      <div>
+        <h1 class="brand-title">IDEAL INSTITUTE OF TECHNOLOGY</h1>
+        <p class="brand-sub">Placement Training Assessment</p>
+      </div>
+    </div>
+
+    <section class="card auth-card">
+      <div class="segmented-control" role="tablist">
+        <button id="tab-login" class="seg-btn active" type="button" role="tab" aria-selected="true">Sign In</button>
+        <button id="tab-register" class="seg-btn" type="button" role="tab" aria-selected="false">Student Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="login-identifier">Roll / Reg No or Admin Username</label>
+          <input id="login-identifier" type="text" placeholder="e.g. 24CS001 or admin" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+        <button id="login-submit" class="btn btn-primary btn-full" type="submit">Sign In to Portal</button>
+        <p class="form-hint">Default Admin: <span class="mono">admin</span> / <span class="mono">admin123</span></p>
+      </form>
+
+      <!-- Student Register Form -->
+      <form id="register-form" class="form-stack hidden">
+        <div class="grid-2">
+          <div class="field">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" placeholder="e.g. Anjan Sai" required />
+          </div>
+          <div class="field">
+            <label for="reg-no">Registration No</label>
+            <input id="reg-no" type="text" placeholder="e.g. 24CS101" required class="mono uppercase" />
+          </div>
+        </div>
+
+        <div id="academic-year-preview" class="elevated-panel preview-box">
+          <div class="preview-header">
+            <span class="preview-label">March-to-March Academic Year Preview</span>
+            <span id="preview-status-pill" class="pill pill-muted">Awaiting Reg No</span>
+          </div>
+          <div class="preview-metrics">
+            <div>
+              <span class="metric-caption">Joining Year</span>
+              <strong id="preview-joining" class="mono tabular">--</strong>
+            </div>
+            <div>
+              <span class="metric-caption">Current Study Year</span>
+              <strong id="preview-study-year" class="mono tabular">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="reg-branch">Branch</label>
+            <input id="reg-branch" type="text" placeholder="e.g. CSE" required class="uppercase" />
+          </div>
+          <div class="field">
+            <label for="reg-sec">Section</label>
+            <input id="reg-sec" type="text" placeholder="e.g. A" required class="uppercase" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="label-row">
+              <label for="reg-password">Password (max 8 chars)</label>
+              <span id="reg-pass-counter" class="mono tabular char-counter">0/8</span>
+            </div>
+            <input id="reg-password" type="password" maxlength="8" placeholder="Max 8 chars" required autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="reg-confirm">Confirm Password</label>
+            <input id="reg-confirm" type="password" maxlength="8" placeholder="Repeat password" required autocomplete="new-password" />
+          </div>
+        </div>
+
+        <button id="register-submit" class="btn btn-primary btn-full" type="submit">Complete Registration</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img src="/static/logo.jpg" alt="Ideal Institute of Technology Logo" class="brand-logo sm" />
+        <div>
+          <div class="topbar-title">IDEAL INSTITUTE OF TECHNOLOGY - Placement Training Assessment</div>
+          <div class="topbar-sub" id="topbar-role-badge">Portal</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div id="topbar-user-info" class="user-chip"></div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- STUDENT PORTAL -->
+    <div id="student-portal" class="container hidden">
+      <!-- 3-Round Funnel Stepper -->
+      <section id="student-funnel-card" class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Placement Screening Funnel</h2>
+            <p class="card-sub">Qualify each round sequentially to unlock Full Training status</p>
+          </div>
+          <div id="student-training-badge"></div>
+        </div>
+        <div id="student-funnel-stepper" class="funnel-stepper"></div>
+      </section>
+
+      <!-- Student Sub-Navigation -->
+      <div id="student-subnav" class="subnav">
+        <button class="subnav-btn active" data-stu-tab="exams" type="button">Assigned Exams</button>
+        <button class="subnav-btn" data-stu-tab="analytics" type="button">Exam Logs &amp; Scorecard</button>
+        <button class="subnav-btn" data-stu-tab="leaderboard" type="button">Live Leaderboard</button>
+      </div>
+
+      <!-- Tab: Assigned Exams -->
+      <section id="stu-tab-exams" class="tab-panel">
+        <div id="student-exams-grid" class="exams-grid"></div>
+      </section>
+
+      <!-- Pre-Exam NTA General Instructions & Declaration -->
+      <section id="stu-instructions-view" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 id="inst-exam-title" class="card-title">General Instructions</h2>
+            <p class="card-sub">Please read the official CBT instructions carefully before starting the test</p>
+          </div>
+          <button id="inst-back-btn" class="btn btn-ghost btn-sm" type="button">Back to Exams</button>
+        </div>
+
+        <div class="elevated-panel form-stack">
+          <p><strong>1. Test Structure:</strong> The assessment consists of 3 sections: <strong>Section 1: Aptitude</strong>, <strong>Section 2: Soft Skills</strong>, and <strong>Section 3: <span id="inst-subject-name">Subject</span></strong>. You may switch freely between any section and any question at any time.</p>
+          <p><strong>2. Marking Scheme:</strong> Each correct answer awards <strong class="mono" id="inst-marks">+4</strong> marks. There is <strong>strictly NO negative marking</strong> (wrong or unattempted = 0 marks).</p>
+          <p><strong>3. Timer &amp; Auto-Submit:</strong> Total duration is <strong class="mono" id="inst-duration">30</strong> minutes. The countdown timer in the top-right corner will automatically submit your test when it reaches <span class="mono">00:00:00</span>.</p>
+          <div>
+            <strong>4. Question Palette Symbols:</strong>
+            <div class="palette-legend mt-1">
+              <div class="legend-item"><span class="nta-shape pal-not-visited">0</span> You have not visited the question yet.</div>
+              <div class="legend-item"><span class="nta-shape pal-not-answered">0</span> You have not answered the question.</div>
+              <div class="legend-item"><span class="nta-shape pal-answered">0</span> You have answered the question.</div>
+              <div class="legend-item"><span class="nta-shape pal-marked">0</span> You have NOT answered, but marked for review.</div>
+              <div class="legend-item" style="grid-column: span 2;"><span class="nta-shape pal-answered-marked">0</span> Answered &amp; Marked for Review (will be evaluated).</div>
+            </div>
+          </div>
+        </div>
+
+        <label class="check-row mt-2">
+          <input id="inst-agree-check" type="checkbox" />
+          <span>I have read and understood the instructions. I agree that all answers are my own work.</span>
+        </label>
+
+        <div class="arena-footer">
+          <span class="card-sub">Click below to begin and start the official CBT countdown timer.</span>
+          <button id="inst-begin-btn" class="btn btn-success" type="button" disabled>I am ready to begin</button>
+        </div>
+      </section>
+
+      <!-- Tab: Exam Arena (Authentic NTA JEE Main 3-Section CBT) -->
+      <section id="stu-exam-arena" class="hidden">
+        <!-- Candidate Info & Countdown Banner -->
+        <div class="nta-candidate-bar mb-1">
+          <div class="nta-cand-profile">
+            <div id="arena-cand-photo" class="nta-photo-box">IT</div>
+            <div>
+              <div><strong id="arena-cand-name">Candidate</strong> · <span id="arena-cand-reg" class="mono tabular">--</span></div>
+              <div class="arena-meta mt-1">
+                <span id="arena-round-pill" class="pill pill-accent">Round 1</span>
+                <span id="arena-subject-pill" class="pill pill-muted">Subject</span>
+                <span id="arena-attempt-pill" class="pill pill-muted mono tabular">Attempt 1/1</span>
+                <span id="arena-marking-pill" class="pill pill-success mono tabular">+4 Marks | 0 Negative Marking</span>
+              </div>
+            </div>
+          </div>
+          <div class="nta-timer-box">
+            <span class="metric-caption">Time Remaining</span>
+            <div id="arena-timer" class="mono tabular timer-readout">00:30:00</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="inline-controls mb-1">
+            <strong id="arena-title" class="card-title">Assessment</strong>
+            <span id="arena-cutoff-pill" class="pill pill-muted mono tabular">Cutoff: 60%</span>
+          </div>
+
+          <!-- 3-Section Tabs Bar -->
+          <div id="cbt-section-tabs" class="cbt-section-tabs"></div>
+
+          <!-- 75% Left Canvas / 25% Right Palette -->
+          <div class="cbt-layout mt-1">
+            <div class="cbt-question-card">
+              <div id="cbt-question-canvas"></div>
+              <div class="arena-footer">
+                <div class="inline-controls">
+                  <button id="cbt-prev-btn" class="btn btn-ghost btn-sm" type="button">Previous</button>
+                  <button id="cbt-save-next-btn" class="btn btn-success btn-sm" type="button">Save &amp; Next</button>
+                  <button id="cbt-clear-btn" class="btn btn-ghost btn-sm" type="button">Clear Response</button>
+                  <button id="cbt-mark-next-btn" class="btn btn-purple btn-sm" type="button">Mark for Review &amp; Next</button>
+                  <button id="cbt-next-btn" class="btn btn-ghost btn-sm" type="button">Next</button>
+                </div>
+                <div class="inline-controls">
+                  <button id="arena-cancel-btn" class="btn btn-ghost btn-sm" type="button">Exit</button>
+                  <button id="arena-submit-btn" class="btn btn-primary btn-sm" type="button">Submit Test</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="cbt-palette-card">
+              <div id="cbt-palette-counters" class="palette-legend"></div>
+              <div class="metric-caption">Question Palette (<span id="cbt-pal-section-label">Aptitude</span>)</div>
+              <div id="cbt-palette-grid" class="pal-grid"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Personal Analytics & Allowed Exam Logs -->
+      <section id="stu-tab-analytics" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Allowed Exam Logs &amp; Scorecard History</h2>
+              <p class="card-sub">Submission records for exams you are permitted to view</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Exam</th>
+                  <th>Subject</th>
+                  <th>Round</th>
+                  <th>Attempt</th>
+                  <th>Apt / Soft / Subj</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Submitted</th>
+                </tr>
+              </thead>
+              <tbody id="student-submissions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Live Leaderboard -->
+      <section id="stu-tab-leaderboard" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Batch Leaderboard</h2>
+              <p class="card-sub">Recalculated automatically on every submission</p>
+            </div>
+            <div class="inline-controls">
+              <select id="stu-lb-exam-filter" class="select-input">
+                <option value="">Global (All Rounds)</option>
+              </select>
+              <button id="stu-lb-refresh" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Reg No</th>
+                  <th>Student</th>
+                  <th>Branch / Sec</th>
+                  <th>Year</th>
+                  <th>Total Score</th>
+                  <th>Rounds</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="student-leaderboard-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ADMIN PORTAL -->
+    <div id="admin-portal" class="container hidden">
+      <div class="subnav">
+        <button class="subnav-btn active" data-adm-tab="orchestrator" type="button">Exam &amp; Pool Orchestrator</button>
+        <button class="subnav-btn" data-adm-tab="cache" type="button">Question Bank &amp; Cache</button>
+        <button class="subnav-btn" data-adm-tab="roster" type="button">Roster &amp; Student Accounts</button>
+        <button class="subnav-btn" data-adm-tab="access" type="button">Access Control</button>
+        <button class="subnav-btn" data-adm-tab="analysis" type="button">Post-Exam Analysis &amp; Reports</button>
+        <button class="subnav-btn" data-adm-tab="top50" type="button">Analysis (Top 50)</button>
+      </div>
+
+      <!-- Admin Tab 1: Exam & Pool Orchestrator -->
+      <section id="adm-tab-orchestrator" class="tab-panel">
+        <div class="grid-admin-split">
+          <!-- Create Exam Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Create Round Exam</h2>
+                <p class="card-sub">Locked 6 technical subjects + Aptitude &amp; Soft Skills (0 negative marking)</p>
+              </div>
+            </div>
+            <form id="create-exam-form" class="form-stack">
+              <div class="field">
+                <label for="ex-title">Exam Title</label>
+                <input id="ex-title" type="text" placeholder="e.g. Python Placement Round 1" required />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="ex-subject">Technical Subject (Locked)</label>
+                  <select id="ex-subject" class="select-input" required>
+                    <option value="Python">Python</option>
+                    <option value="C">C</option>
+                    <option value="C++">C++</option>
+                    <option value="Java">Java</option>
+                    <option value="DSA">DSA</option>
+                    <option value="Data Analysis">Data Analysis</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ex-round">Round &amp; Difficulty</label>
+                  <select id="ex-round" class="select-input">
+                    <option value="1">Round 1 (Easy)</option>
+                    <option value="2">Round 2 (Intermediate)</option>
+                    <option value="3">Round 3 (Hard)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="ex-cutoff">Qualification Mark (%)</label>
+                  <input id="ex-cutoff" type="number" min="0" max="100" step="1" value="60" class="mono tabular" required />
+                </div>
+                <div class="field">
+                  <label for="ex-attempts">Max Attempts</label>
+                  <input id="ex-attempts" type="number" min="1" max="20" value="2" class="mono tabular" required />
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="ex-apt-count">Aptitude Qs</label>
+                  <input id="ex-apt-count" type="number" min="0" max="50" value="5" class="mono tabular" required />
+                </div>
+                <div class="field">
+                  <label for="ex-soft-count">Soft Skills Qs</label>
+                  <input id="ex-soft-count" type="number" min="0" max="50" value="5" class="mono tabular" required />
+                </div>
+                <div class="field">
+                  <label for="ex-subj-count">Subject Qs</label>
+                  <input id="ex-subj-count" type="number" min="0" max="50" value="10" class="mono tabular" required />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="ex-marks-per-q">Marks / Correct (+)</label>
+                  <input id="ex-marks-per-q" type="number" min="1" max="100" step="0.5" value="4" class="mono tabular" required />
+                </div>
+                <div class="field">
+                  <label for="ex-duration">Duration (mins)</label>
+                  <input id="ex-duration" type="number" min="1" max="240" value="30" class="mono tabular" required />
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="ex-apt-cutoff">Apt Cutoff %</label>
+                  <input id="ex-apt-cutoff" type="number" min="0" max="100" step="1" placeholder="--" class="mono tabular" />
+                </div>
+                <div class="field">
+                  <label for="ex-soft-cutoff">Soft Cutoff %</label>
+                  <input id="ex-soft-cutoff" type="number" min="0" max="100" step="1" placeholder="--" class="mono tabular" />
+                </div>
+                <div class="field">
+                  <label for="ex-subj-cutoff">Subj Cutoff %</label>
+                  <input id="ex-subj-cutoff" type="number" min="0" max="100" step="1" placeholder="--" class="mono tabular" />
+                </div>
+              </div>
+              <div class="field">
+                <div class="label-row">
+                  <label>Eligible Student Selection (leave unchecked for all round-eligible)</label>
+                  <button id="ex-select-filtered-btn" class="btn btn-ghost btn-sm" type="button">Select Filtered</button>
+                </div>
+                <div id="ex-filter-bar" class="filter-bar compact">
+                  <input id="ex-f-search" type="text" placeholder="Search Reg No..." class="search-input mono uppercase" />
+                  <select id="ex-f-year" class="select-input"><option value="">All Years</option></select>
+                  <select id="ex-f-branch" class="select-input"><option value="">All Branches</option></select>
+                  <select id="ex-f-sec" class="select-input"><option value="">All Sec</option></select>
+                  <select id="ex-f-round" class="select-input">
+                    <option value="">All Rounds</option>
+                    <option value="1">R1</option>
+                    <option value="2">R2</option>
+                    <option value="3">R3</option>
+                  </select>
+                  <select id="ex-f-sort" class="select-input">
+                    <option value="reg_asc">Sort: Reg No ↑</option>
+                    <option value="reg_desc">Sort: Reg No ↓</option>
+                    <option value="name_asc">Sort: Name A-Z</option>
+                    <option value="year_asc">Sort: Year ↑</option>
+                    <option value="round_desc">Sort: Round ↓</option>
+                  </select>
+                </div>
+                <div id="ex-student-checklist" class="checklist-box"></div>
+              </div>
+              <button class="btn btn-primary btn-full" type="submit">Create Exam Session</button>
+            </form>
+          </div>
+
+          <!-- Active Exams & Pool Allocation List -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Exams, Cache Pre-Flight &amp; Live Monitor</h2>
+                <p class="card-sub">Allocate fresh non-overlapping 3-section sets, monitor students, and export results</p>
+              </div>
+              <button id="refresh-exams-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+            </div>
+            <div id="admin-exams-list" class="exams-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Tab 2: Question Bank & Pre-Seeded Cache Manager -->
+      <section id="adm-tab-cache" class="tab-panel hidden">
+        <div class="grid-admin-split">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Top Up &amp; Bulk Upload</h2>
+                <p class="card-sub">Warm PostgreSQL cache via 3-tier LLM or bulk JSON</p>
+              </div>
+            </div>
+            <form id="cache-topup-form" class="form-stack">
+              <div class="field">
+                <label for="cache-cat-select">Category (8 Locked)</label>
+                <select id="cache-cat-select" class="select-input">
+                  <option value="Aptitude">Aptitude</option>
+                  <option value="Soft Skills">Soft Skills</option>
+                  <option value="Python">Python</option>
+                  <option value="C">C</option>
+                  <option value="C++">C++</option>
+                  <option value="Java">Java</option>
+                  <option value="DSA">DSA</option>
+                  <option value="Data Analysis">Data Analysis</option>
+                </select>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cache-round-select">Round</label>
+                  <select id="cache-round-select" class="select-input">
+                    <option value="1">Round 1 (Easy)</option>
+                    <option value="2">Round 2 (Medium)</option>
+                    <option value="3">Round 3 (Hard)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cache-count-input">Questions to Add</label>
+                  <input id="cache-count-input" type="number" min="1" max="60" value="10" class="mono tabular" required />
+                </div>
+              </div>
+              <button id="cache-topup-btn" class="btn btn-primary btn-full" type="submit">Top Up Cache via LLM</button>
+            </form>
+
+            <hr class="mt-2 mb-2" style="border:none;border-top:1px solid #E2E8F0;" />
+
+            <div class="field">
+              <label for="bulk-json-input">Bulk Upload JSON Array</label>
+              <textarea id="bulk-json-input" class="code-editor" placeholder='[{"section":"Subject","subject":"Python","round_number":1,"title":"...","statement":"...","options":["A","B","C","D"],"correct_answer":"A","explanation":"..."}]'></textarea>
+              <button id="bulk-upload-btn" class="btn btn-ghost btn-full mt-1" type="button">Upload Bulk JSON Questions</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">8-Category Cache Health</h2>
+                <p class="card-sub">Live counts of total cached, used, and fresh remaining questions</p>
+              </div>
+              <button id="cache-refresh-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+            </div>
+            <div class="table-wrap mb-2">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Section</th>
+                    <th>Total Cached</th>
+                    <th>Used in Exams</th>
+                    <th>Fresh Available</th>
+                    <th>Inspect</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-cache-stats-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="card-header mt-2">
+              <div>
+                <h3 class="card-title">Question Bank Inspector</h3>
+                <p class="card-sub">Inspect, edit, or delete cached questions</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Section / Subject</th>
+                    <th>Diff</th>
+                    <th>Title</th>
+                    <th>Answer</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-bank-questions-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Tab 3: Roster & Student Accounts -->
+      <section id="adm-tab-roster" class="tab-panel hidden">
+        <div class="card mb-2">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">CSV Roster Ingestion</h2>
+              <p class="card-sub">Upload CSV (<span class="mono">reg_no, name, branch, sec</span>) — auto-computes March-to-March study year</p>
+            </div>
+          </div>
+          <div class="roster-upload-row">
+            <input id="roster-file-input" type="file" accept=".csv,text/csv" class="file-input" />
+            <button id="roster-upload-btn" class="btn btn-primary" type="button" disabled>Import Roster to PostgreSQL</button>
+          </div>
+          <div id="roster-preview-wrap" class="hidden mt-2">
+            <p class="metric-caption mb-1">Client-side March-to-March Year Preview (first 8 rows)</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Reg No</th>
+                    <th>Name</th>
+                    <th>Branch</th>
+                    <th>Sec</th>
+                    <th>Joining Year</th>
+                    <th>Study Year</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-preview-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Student &amp; Credentials Manager</h2>
+              <p class="card-sub">Inspect calculated years, reset 8-char passwords, or adjust round eligibility</p>
+            </div>
+            <button id="refresh-students-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+          </div>
+          <div id="roster-filter-bar" class="filter-bar">
+            <input id="ros-f-search" type="text" placeholder="Search Reg No..." class="search-input mono uppercase" />
+            <select id="ros-f-year" class="select-input"><option value="">All Years</option></select>
+            <select id="ros-f-branch" class="select-input"><option value="">All Branches</option></select>
+            <select id="ros-f-sec" class="select-input"><option value="">All Sec</option></select>
+            <select id="ros-f-round" class="select-input">
+              <option value="">All Rounds (R1/R2/R3)</option>
+              <option value="1">R1 (Round 1)</option>
+              <option value="2">R2 (Round 2)</option>
+              <option value="3">R3 (Round 3)</option>
+            </select>
+            <select id="ros-f-sort" class="select-input">
+              <option value="reg_asc">Sort: Reg No ↑</option>
+              <option value="reg_desc">Sort: Reg No ↓</option>
+              <option value="name_asc">Sort: Name A-Z</option>
+              <option value="year_asc">Sort: Year ↑</option>
+              <option value="year_desc">Sort: Year ↓</option>
+              <option value="round_desc">Sort: Round ↓</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reg No</th>
+                  <th>Name</th>
+                  <th>Branch / Sec</th>
+                  <th>Year (March-March)</th>
+                  <th>Registered</th>
+                  <th>Unlocked Round</th>
+                  <th>Training</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Tab 4: Access Control -->
+      <section id="adm-tab-access" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Access Control &amp; Account Manager</h2>
+              <p class="card-sub">Grant or revoke exam access, manage student credentials, and view current passwords</p>
+            </div>
+            <div class="inline-controls">
+              <select id="acc-exam-select" class="select-input">
+                <option value="">Account Access Only (No Exam Selected)</option>
+              </select>
+              <button id="acc-grant-filtered-btn" class="btn btn-primary btn-sm" type="button" disabled>Grant Filtered</button>
+              <button id="acc-revoke-filtered-btn" class="btn btn-ghost btn-sm" type="button" disabled>Revoke Filtered</button>
+              <button id="acc-refresh-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+            </div>
+          </div>
+          <div id="access-filter-bar" class="filter-bar">
+            <input id="acc-f-search" type="text" placeholder="Search Reg No..." class="search-input mono uppercase" />
+            <select id="acc-f-year" class="select-input"><option value="">All Years</option></select>
+            <select id="acc-f-branch" class="select-input"><option value="">All Branches</option></select>
+            <select id="acc-f-sec" class="select-input"><option value="">All Sec</option></select>
+            <select id="acc-f-round" class="select-input">
+              <option value="">All Rounds (R1/R2/R3)</option>
+              <option value="1">R1 (Round 1)</option>
+              <option value="2">R2 (Round 2)</option>
+              <option value="3">R3 (Round 3)</option>
+            </select>
+            <select id="acc-f-sort" class="select-input">
+              <option value="reg_asc">Sort: Reg No ↑</option>
+              <option value="reg_desc">Sort: Reg No ↓</option>
+              <option value="name_asc">Sort: Name A-Z</option>
+              <option value="year_asc">Sort: Year ↑</option>
+              <option value="round_desc">Sort: Round ↓</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reg No</th>
+                  <th>Name</th>
+                  <th>Branch / Sec</th>
+                  <th>Year</th>
+                  <th>Round</th>
+                  <th>Password</th>
+                  <th>Account</th>
+                  <th>Exam Access</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-access-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Tab 5: Post-Exam Analysis & Reports -->
+      <section id="adm-tab-analysis" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Post-Exam Analysis &amp; Live Leaderboard</h2>
+              <p class="card-sub">Inspect batch rankings and export CSV/JSON analysis reports</p>
+            </div>
+            <div class="inline-controls">
+              <select id="adm-lb-exam-filter" class="select-input">
+                <option value="">Global Leaderboard (All Rounds)</option>
+              </select>
+              <button id="adm-lb-refresh" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+              <button id="adm-download-csv-btn" class="btn btn-primary btn-sm" type="button">Download CSV</button>
+              <button id="adm-download-json-btn" class="btn btn-ghost btn-sm" type="button" disabled>Download JSON</button>
+            </div>
+          </div>
+          <div id="analysis-filter-bar" class="filter-bar">
+            <input id="ana-f-search" type="text" placeholder="Search Reg No..." class="search-input mono uppercase" />
+            <select id="ana-f-year" class="select-input"><option value="">All Years</option></select>
+            <select id="ana-f-branch" class="select-input"><option value="">All Branches</option></select>
+            <select id="ana-f-sec" class="select-input"><option value="">All Sec</option></select>
+            <select id="ana-f-round" class="select-input">
+              <option value="">All Rounds (R1/R2/R3)</option>
+              <option value="1">R1 (Round 1)</option>
+              <option value="2">R2 (Round 2)</option>
+              <option value="3">R3 (Round 3)</option>
+            </select>
+            <select id="ana-f-sort" class="select-input">
+              <option value="rank_asc">Sort: Rank ↑</option>
+              <option value="score_desc">Sort: Score ↓</option>
+              <option value="score_asc">Sort: Score ↑</option>
+              <option value="reg_asc">Sort: Reg No ↑</option>
+              <option value="name_asc">Sort: Name A-Z</option>
+              <option value="year_asc">Sort: Year ↑</option>
+              <option value="round_desc">Sort: Round ↓</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Reg No</th>
+                  <th>Student</th>
+                  <th>Branch / Sec</th>
+                  <th>Year</th>
+                  <th>Score</th>
+                  <th>Rounds Qualified</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-leaderboard-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card mt-2">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Conducted Exam Logs</h2>
+              <p class="card-sub">Complete audit log of all student submissions across conducted exams</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Reg No</th>
+                  <th>Student</th>
+                  <th>Exam</th>
+                  <th>Round</th>
+                  <th>Attempt</th>
+                  <th>Apt / Soft / Subj</th>
+                  <th>Score</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="admin-logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Tab 6: Top 50 Analysis (R1, R2, R3, Full Time) -->
+      <section id="adm-tab-top50" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Top 50 Qualified Shortlist Analysis</h2>
+              <p class="card-sub">Top 50 qualified students per stage across all years, branches, and sections</p>
+            </div>
+            <button id="top50-refresh-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+          </div>
+          <div class="cbt-section-tabs" id="top50-subtabs">
+            <button class="cbt-sec-tab active" data-top50-key="r1" type="button">R1 Top 50</button>
+            <button class="cbt-sec-tab" data-top50-key="r2" type="button">R2 Top 50</button>
+            <button class="cbt-sec-tab" data-top50-key="r3" type="button">R3 Top 50</button>
+            <button class="cbt-sec-tab" data-top50-key="fulltime" type="button">Full Time Top 50</button>
+          </div>
+          <div class="table-wrap mt-1">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Reg No</th>
+                  <th>Name</th>
+                  <th>Branch / Sec</th>
+                  <th>Year</th>
+                  <th>Apt / Soft / Subj</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-top50-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="card modal-card">
+      <div class="card-header">
+        <div>
+          <h3 id="modal-title" class="card-title">Modal</h3>
+          <p id="modal-sub" class="card-sub"></p>
+        </div>
+        <button id="modal-close-btn" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js?v=20261210_3"></script>
+</body>
+</html>
