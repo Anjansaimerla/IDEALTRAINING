@@ -198,13 +198,18 @@ def get_db():
 
 
 def seed_admin(db: Session) -> None:
-    existing_admin = db.query(User).filter(User.role == "admin", User.name == "admin").first()
-    if not existing_admin:
-        default_pw = (os.getenv("ADMIN_DEFAULT_PASSWORD") or "admin123").strip()
+    admin_username = (os.getenv("ADMIN_DEFAULT_USERNAME") or "admin@ideal.edu.in").strip()
+    default_pw = (os.getenv("ADMIN_DEFAULT_PASSWORD") or "admin@ideal123").strip()
+    existing_admin = db.query(User).filter(User.role == "admin").first()
+    if existing_admin:
+        existing_admin.name = admin_username
+        existing_admin.password_hash = hash_password(default_pw)
+        db.commit()
+    else:
         admin_user = User(
             role="admin",
             reg_no=None,
-            name="admin",
+            name=admin_username,
             branch=None,
             sec=None,
             joining_year=None,
