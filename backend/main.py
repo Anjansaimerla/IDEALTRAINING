@@ -1919,7 +1919,7 @@ def monitor_exam_live(
         return apt_c, soft_c, subj_c
 
     out = []
-    for acc, stu in filtered_rows:
+    for acc, stu in rows:
         sub_cnt, sub_best = sub_stats.get(stu.id, (0, 0.0))
         completed_attempts = max(acc.attempts_used, sub_cnt)
         best_score = round(max(acc.best_score, sub_best), 2)
@@ -2815,7 +2815,6 @@ def download_exam_report_csv(
     )
 
     for acc, stu in filtered_rows:
-        eff_year, eff_status = _resolve_student_year(stu)
         eff_year, eff_status = _resolve_student_year(stu)
         latest_ts = latest_sub_map.get(stu.id)
         writer.writerow(
