@@ -828,7 +828,7 @@ function enableCbtLockdown() {
     const ctrlOrCmd = e.ctrlKey || e.metaKey;
     const isDevTools =
       e.key === "F12" ||
-      (ctrlOrCmd && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+      (ctrlOrCmd && (e.shiftKey || e.altKey) && ["i", "j", "c", "k", "u"].includes(key)) ||
       (ctrlOrCmd && ["u", "c", "v", "x", "a", "s", "p"].includes(key));
     if (isDevTools) {
       e.preventDefault();
@@ -2504,7 +2504,47 @@ function bindTabs(selector, prefix, onSwitch) {
   });
 }
 
+function installGlobalInspectGuards() {
+  document.addEventListener(
+    "contextmenu",
+    (e) => {
+      e.preventDefault();
+    },
+    true
+  );
+
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      const key = (e.key || "").toLowerCase();
+      const ctrlOrCmd = e.ctrlKey || e.metaKey;
+      const isInspectShortcut =
+        e.key === "F12" ||
+        (ctrlOrCmd && (e.shiftKey || e.altKey) && ["i", "j", "c", "k", "u"].includes(key)) ||
+        (ctrlOrCmd && ["u", "s"].includes(key));
+      if (isInspectShortcut) {
+        e.preventDefault();
+        e.stopPropagation();
+        showToast("Browser inspect and developer tools are disabled.", "error");
+      }
+    },
+    true
+  );
+
+  const checkDockedDevTools = () => {
+    if (!state.activeArena) return;
+    const widthGap = window.outerWidth - window.innerWidth;
+    const heightGap = window.outerHeight - window.innerHeight;
+    if (widthGap > 180 || heightGap > 180) {
+      recordProctoringViolation("Developer tools / inspect window detected");
+    }
+  };
+  window.addEventListener("resize", checkDockedDevTools);
+  setInterval(checkDockedDevTools, 2500);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  installGlobalInspectGuards();
   $("tab-login").addEventListener("click", () => switchAuthTab("login"));
   $("tab-register").addEventListener("click", () => switchAuthTab("register"));
   $("reg-year").addEventListener("change", updateAcademicYearPreview);
