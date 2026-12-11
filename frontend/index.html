@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/static/styles.css?v=20261210_6" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261211_2" />
 </head>
 <body>
   <div id="toast-container" aria-live="polite"></div>
@@ -61,11 +61,11 @@
         <div id="academic-year-preview" class="elevated-panel preview-box">
           <div class="preview-header">
             <span class="preview-label">March-to-March Academic Year Preview</span>
-            <span id="preview-status-pill" class="pill pill-muted">Awaiting Reg No</span>
+            <span id="preview-status-pill" class="pill pill-muted">Select Year</span>
           </div>
           <div class="preview-metrics">
             <div>
-              <span class="metric-caption">Joining Year</span>
+              <span class="metric-caption">Cohort Cycle</span>
               <strong id="preview-joining" class="mono tabular">--</strong>
             </div>
             <div>
@@ -75,7 +75,17 @@
           </div>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-3">
+          <div class="field">
+            <label for="reg-year">Current Academic Year</label>
+            <select id="reg-year" class="select-input" required>
+              <option value="">Select Year</option>
+              <option value="1">Year 1</option>
+              <option value="2">Year 2</option>
+              <option value="3">Year 3</option>
+              <option value="4">Year 4</option>
+            </select>
+          </div>
           <div class="field">
             <label for="reg-branch">Branch</label>
             <input id="reg-branch" type="text" placeholder="e.g. CSE" required class="uppercase" />
@@ -705,14 +715,35 @@
           </div>
           <div id="analysis-filter-bar" class="filter-bar">
             <input id="ana-f-search" type="text" placeholder="Search Reg No..." class="search-input mono uppercase" />
-            <select id="ana-f-year" class="select-input"><option value="">All Years</option></select>
+            <select id="ana-f-year" class="select-input">
+              <option value="">All Years</option>
+              <option value="1">Year 1</option>
+              <option value="2">Year 2</option>
+              <option value="3">Year 3</option>
+              <option value="4">Year 4</option>
+            </select>
             <select id="ana-f-branch" class="select-input"><option value="">All Branches</option></select>
             <select id="ana-f-sec" class="select-input"><option value="">All Sec</option></select>
+            <select id="ana-f-subject" class="select-input">
+              <option value="">All Subjects</option>
+              <option value="Python">Python</option>
+              <option value="C">C</option>
+              <option value="C++">C++</option>
+              <option value="Java">Java</option>
+              <option value="DSA">DSA</option>
+              <option value="Data Analysis">Data Analysis</option>
+            </select>
             <select id="ana-f-round" class="select-input">
               <option value="">All Rounds (R1/R2/R3)</option>
               <option value="1">R1 (Round 1)</option>
               <option value="2">R2 (Round 2)</option>
               <option value="3">R3 (Round 3)</option>
+            </select>
+            <input id="ana-f-batch" type="number" min="1" placeholder="Batch #" class="select-input mono tabular" style="width: 96px;" />
+            <select id="ana-f-qualified" class="select-input">
+              <option value="">All Status</option>
+              <option value="true">Qualified</option>
+              <option value="false">Not Qualified</option>
             </select>
             <select id="ana-f-sort" class="select-input">
               <option value="rank_asc">Sort: Rank ↑</option>
@@ -723,6 +754,7 @@
               <option value="year_asc">Sort: Year ↑</option>
               <option value="round_desc">Sort: Round ↓</option>
             </select>
+            <button id="ana-f-clear" class="btn btn-ghost btn-sm" type="button">Clear Filters</button>
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -787,6 +819,29 @@
             <button class="cbt-sec-tab" data-top50-key="r3" type="button">R3 Top 50</button>
             <button class="cbt-sec-tab" data-top50-key="fulltime" type="button">Full Time Top 50</button>
           </div>
+          <div id="top50-filter-bar" class="filter-bar mt-1">
+            <input id="top50-f-search" type="text" placeholder="Search Reg No..." class="search-input mono uppercase" />
+            <select id="top50-f-year" class="select-input">
+              <option value="">All Years</option>
+              <option value="1">Year 1</option>
+              <option value="2">Year 2</option>
+              <option value="3">Year 3</option>
+              <option value="4">Year 4</option>
+            </select>
+            <select id="top50-f-subject" class="select-input">
+              <option value="">All Subjects</option>
+              <option value="Python">Python</option>
+              <option value="C">C</option>
+              <option value="C++">C++</option>
+              <option value="Java">Java</option>
+              <option value="DSA">DSA</option>
+              <option value="Data Analysis">Data Analysis</option>
+            </select>
+            <input id="top50-f-branch" type="text" placeholder="Branch (e.g. CSE)" class="select-input uppercase" style="width: 130px;" />
+            <input id="top50-f-sec" type="text" placeholder="Sec (e.g. A)" class="select-input uppercase" style="width: 100px;" />
+            <input id="top50-f-batch" type="number" min="1" placeholder="Batch #" class="select-input mono tabular" style="width: 96px;" />
+            <button id="top50-f-clear" class="btn btn-ghost btn-sm" type="button">Clear Filters</button>
+          </div>
           <div class="table-wrap mt-1">
             <table class="data-table">
               <thead>
@@ -836,6 +891,6 @@
     </div>
   </div>
 
-  <script type="module" src="/static/app.js?v=20261210_6"></script>
+  <script type="module" src="/static/app.js?v=20261211_2"></script>
 </body>
 </html>

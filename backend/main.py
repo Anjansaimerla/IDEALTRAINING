@@ -43,6 +43,8 @@ from backend.question_generator import (
 )
 from backend.utils import (
     calculate_academic_year,
+    compute_cohort_start_year,
+    compute_effective_year,
     create_access_token,
     decode_access_token,
     evaluate_cbt_submission,
@@ -166,6 +168,7 @@ class StudentRegisterRequest(BaseModel):
     reg_no: str
     branch: str
     sec: str
+    current_year: int = Field(..., ge=1, le=4)
     password: str
     confirm_password: str
 
@@ -299,6 +302,7 @@ class ReuseExamBatchRequest(BaseModel):
 
 class AdminStudentUpdateRequest(BaseModel):
     new_password: str | None = Field(None, max_length=8)
+    current_year: int | None = Field(None, ge=1, le=4)
     current_unlocked_round: int | None = Field(None, ge=1, le=3)
     full_training_status: bool | None = None
 
@@ -340,7 +344,16 @@ def _effective_max_attempts(exam: Exam, access: ExamStudentAccess) -> int:
     return int(exam.max_attempts) + int(getattr(access, "extra_attempts", 0) or 0)
 
 
+def _resolve_student_year(u: User) -> tuple[int | None, str]:
+    if u.role != "student":
+        return u.calculated_year, u.study_status
+    if u.cohort_start_year is not None:
+        return compute_effective_year(u.cohort_start_year)
+    return u.calculated_year, u.study_status
+
+
 def _serialize_user(u: User, include_password: bool = False) -> dict[str, Any]:
+    eff_year, eff_status = _resolve_student_year(u)
     data = {
         "id": u.id,
         "role": u.role,
@@ -349,8 +362,9 @@ def _serialize_user(u: User, include_password: bool = False) -> dict[str, Any]:
         "branch": u.branch,
         "sec": u.sec,
         "joining_year": u.joining_year,
-        "calculated_year": u.calculated_year,
-        "study_status": u.study_status,
+        "cohort_start_year": u.cohort_start_year,
+        "calculated_year": eff_year,
+        "study_status": eff_status,
         "is_registered": u.is_registered,
         "current_unlocked_round": u.current_unlocked_round,
         "full_training_status": u.full_training_status,
@@ -637,12 +651,9 @@ def register_student(payload: StudentRegisterRequest, request: Request, db: Sess
     if not reg_no or not name or not branch or not sec:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="All fields are required.")
 
-    joining_year, calculated_year, study_status = calculate_academic_year(reg_no)
-    if study_status == "Invalid":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid reg_no format for joining year calculation.",
-        )
+    cohort_start = compute_cohort_start_year(payload.current_year)
+    calculated_year = payload.current_year
+    study_status = "Active"
 
     existing = db.query(User).filter(User.reg_no == reg_no, User.role == "student").first()
     if existing:
@@ -658,7 +669,8 @@ def register_student(payload: StudentRegisterRequest, request: Request, db: Sess
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Details do not match the imported student roster.",
             )
-        existing.joining_year = joining_year
+        existing.joining_year = cohort_start
+        existing.cohort_start_year = cohort_start
         existing.calculated_year = calculated_year
         existing.study_status = study_status
         existing.password_hash = hash_password(payload.password)
@@ -672,7 +684,8 @@ def register_student(payload: StudentRegisterRequest, request: Request, db: Sess
             name=name,
             branch=branch,
             sec=sec,
-            joining_year=joining_year,
+            joining_year=cohort_start,
+            cohort_start_year=cohort_start,
             calculated_year=calculated_year,
             study_status=study_status,
             password_hash=hash_password(payload.password),
@@ -718,6 +731,7 @@ async def import_roster_csv(
     name_col = normalized_headers.get("name") or normalized_headers.get("student_name")
     branch_col = normalized_headers.get("branch") or normalized_headers.get("dept")
     sec_col = normalized_headers.get("sec") or normalized_headers.get("section")
+    year_col = normalized_headers.get("year") or normalized_headers.get("current_year")
 
     if not all([reg_col, name_col, branch_col, sec_col]):
         raise HTTPException(
@@ -738,15 +752,27 @@ async def import_roster_csv(
             errors.append(f"Row {row_num}: missing reg_no or name.")
             continue
 
-        joining_year, calculated_year, study_status = calculate_academic_year(reg_no)
+        selected_year = 1
+        if year_col and (row.get(year_col) or "").strip():
+            try:
+                selected_year = int(str(row.get(year_col)).strip())
+                if not (1 <= selected_year <= 4):
+                    raise ValueError("out of range")
+            except ValueError:
+                errors.append(f"Row {row_num}: invalid year '{row.get(year_col)}' (must be 1–4).")
+                continue
+
+        cohort_start = compute_cohort_start_year(selected_year)
         existing = db.query(User).filter(User.reg_no == reg_no, User.role == "student").first()
         if existing:
             existing.name = name
             existing.branch = branch
             existing.sec = sec
-            existing.joining_year = joining_year
-            existing.calculated_year = calculated_year
-            existing.study_status = study_status
+            if year_col or existing.cohort_start_year is None:
+                existing.joining_year = cohort_start
+                existing.cohort_start_year = cohort_start
+                existing.calculated_year = selected_year
+                existing.study_status = "Active"
             updated += 1
         else:
             db.add(
@@ -756,9 +782,10 @@ async def import_roster_csv(
                     name=name,
                     branch=branch,
                     sec=sec,
-                    joining_year=joining_year,
-                    calculated_year=calculated_year,
-                    study_status=study_status,
+                    joining_year=cohort_start,
+                    cohort_start_year=cohort_start,
+                    calculated_year=selected_year,
+                    study_status="Active",
                     is_registered=False,
                     current_unlocked_round=1,
                     full_training_status=False,
@@ -799,6 +826,12 @@ def update_student_by_admin(
         student.password_hash = hash_password(payload.new_password)
         student.plain_password = payload.new_password
         student.is_registered = True
+    if payload.current_year is not None:
+        cohort_start = compute_cohort_start_year(payload.current_year)
+        student.joining_year = cohort_start
+        student.cohort_start_year = cohort_start
+        student.calculated_year = payload.current_year
+        student.study_status = "Active"
     if payload.current_unlocked_round is not None:
         student.current_unlocked_round = payload.current_unlocked_round
     if payload.full_training_status is not None:
@@ -1058,9 +1091,37 @@ def finish_exam(
     return {"id": exam.id, "is_finished": True, "is_active": False}
 
 
+def _matches_student_filters(
+    stu: User,
+    year: int | None = None,
+    reg_no: str | None = None,
+    branch: str | None = None,
+    section: str | None = None,
+) -> bool:
+    if reg_no and reg_no.strip().upper() not in (stu.reg_no or "").upper():
+        return False
+    if branch and (stu.branch or "").strip().upper() != branch.strip().upper():
+        return False
+    if section and (stu.sec or "").strip().upper() != section.strip().upper():
+        return False
+    if year is not None:
+        eff_year, _ = _resolve_student_year(stu)
+        if eff_year != year:
+            return False
+    return True
+
+
 @app.get("/api/admin/logs")
 def get_admin_exam_logs(
     exam_id: int | None = Query(None),
+    year: int | None = Query(None, ge=1, le=4),
+    reg_no: str | None = Query(None),
+    subject: str | None = Query(None),
+    round_number: int | None = Query(None, ge=1, le=3),
+    batch_number: int | None = Query(None, ge=1),
+    branch: str | None = Query(None),
+    section: str | None = Query(None),
+    qualified: bool | None = Query(None),
     _: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
@@ -1071,6 +1132,14 @@ def get_admin_exam_logs(
     )
     if exam_id is not None:
         query = query.filter(ExamSubmission.exam_id == exam_id)
+    if subject:
+        query = query.filter(Exam.subject == subject.strip())
+    if round_number is not None:
+        query = query.filter(Exam.round_number == round_number)
+    if batch_number is not None:
+        query = query.filter(Exam.batch_number == batch_number)
+    if qualified is not None:
+        query = query.filter(ExamSubmission.is_qualified.is_(qualified))
 
     rows = query.order_by(ExamSubmission.submitted_at.desc()).all()
     return [
@@ -1089,7 +1158,7 @@ def get_admin_exam_logs(
             "name": stu.name,
             "branch": stu.branch,
             "sec": stu.sec,
-            "calculated_year": stu.calculated_year,
+            "calculated_year": _resolve_student_year(stu)[0],
             "current_unlocked_round": stu.current_unlocked_round,
             "attempt_number": sub.attempt_number,
             "score": sub.score,
@@ -1100,6 +1169,7 @@ def get_admin_exam_logs(
             "submitted_at": sub.submitted_at.isoformat(),
         }
         for sub, ex, stu in rows
+        if _matches_student_filters(stu, year=year, reg_no=reg_no, branch=branch, section=section)
     ]
 
 
@@ -1125,8 +1195,8 @@ def get_exam_access(
             "name": s.name,
             "branch": s.branch,
             "sec": s.sec,
-            "calculated_year": s.calculated_year,
-            "study_status": s.study_status,
+            "calculated_year": _resolve_student_year(s)[0],
+            "study_status": _resolve_student_year(s)[1],
             "is_registered": s.is_registered,
             "plain_password": s.plain_password,
             "current_unlocked_round": s.current_unlocked_round,
@@ -1849,7 +1919,7 @@ def monitor_exam_live(
         return apt_c, soft_c, subj_c
 
     out = []
-    for acc, stu in rows:
+    for acc, stu in filtered_rows:
         sub_cnt, sub_best = sub_stats.get(stu.id, (0, 0.0))
         completed_attempts = max(acc.attempts_used, sub_cnt)
         best_score = round(max(acc.best_score, sub_best), 2)
@@ -2416,6 +2486,10 @@ def get_student_submissions(
 @app.get("/api/leaderboard")
 def get_leaderboard(
     exam_id: int | None = Query(None, description="Optional exam_id; omit for global leaderboard"),
+    year: int | None = Query(None, ge=1, le=4),
+    reg_no: str | None = Query(None),
+    branch: str | None = Query(None),
+    section: str | None = Query(None),
     _: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -2437,7 +2511,7 @@ def get_leaderboard(
             "name": stu.name,
             "branch": stu.branch,
             "sec": stu.sec,
-            "calculated_year": stu.calculated_year,
+            "calculated_year": _resolve_student_year(stu)[0],
             "total_score": snap.total_score,
             "rounds_qualified": snap.rounds_qualified,
             "current_unlocked_round": stu.current_unlocked_round,
@@ -2445,16 +2519,30 @@ def get_leaderboard(
             "updated_at": snap.updated_at.isoformat(),
         }
         for snap, stu in rows
+        if _matches_student_filters(stu, year=year, reg_no=reg_no, branch=branch, section=section)
     ]
 
 
 @app.get("/api/admin/analysis/top50")
 def get_admin_top50_analysis(
+    year: int | None = Query(None, ge=1, le=4),
+    reg_no: str | None = Query(None),
+    subject: str | None = Query(None),
+    round_number: int | None = Query(None, ge=1, le=3),
+    exam_id: int | None = Query(None),
+    batch_number: int | None = Query(None, ge=1),
+    branch: str | None = Query(None),
+    section: str | None = Query(None),
+    qualified: bool | None = Query(None),
     _: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    def top_for_round(round_num: int) -> list[dict[str, Any]]:
-        rows = (
+    def top_for_round(target_round: int) -> list[dict[str, Any]]:
+        if round_number is not None and round_number != target_round:
+            return []
+        if qualified is False:
+            return []
+        query = (
             db.query(
                 User,
                 func.max(ExamStudentAccess.best_score).label("score"),
@@ -2466,14 +2554,27 @@ def get_admin_top50_analysis(
             .join(Exam, Exam.id == ExamStudentAccess.exam_id)
             .filter(
                 User.role == "student",
-                Exam.round_number == round_num,
+                Exam.round_number == target_round,
                 ExamStudentAccess.is_qualified.is_(True),
             )
-            .group_by(User.id)
+        )
+        if subject:
+            query = query.filter(Exam.subject == subject.strip())
+        if exam_id is not None:
+            query = query.filter(Exam.id == exam_id)
+        if batch_number is not None:
+            query = query.filter(Exam.batch_number == batch_number)
+
+        rows = (
+            query.group_by(User.id)
             .order_by(func.max(ExamStudentAccess.best_score).desc(), User.reg_no.asc())
-            .limit(50)
             .all()
         )
+        filtered = [
+            (stu, score, apt, soft, subj)
+            for stu, score, apt, soft, subj in rows
+            if _matches_student_filters(stu, year=year, reg_no=reg_no, branch=branch, section=section)
+        ][:50]
         return [
             {
                 "rank": idx,
@@ -2482,17 +2583,17 @@ def get_admin_top50_analysis(
                 "name": stu.name,
                 "branch": stu.branch,
                 "sec": stu.sec,
-                "calculated_year": stu.calculated_year,
+                "calculated_year": _resolve_student_year(stu)[0],
                 "score": round(float(score or 0.0), 2),
                 "aptitude_score": round(float(apt or 0.0), 2),
                 "soft_skills_score": round(float(soft or 0.0), 2),
                 "subject_score": round(float(subj or 0.0), 2),
-                "status": f"R{round_num} Qualified",
+                "status": f"R{target_round} Qualified",
             }
-            for idx, (stu, score, apt, soft, subj) in enumerate(rows, start=1)
+            for idx, (stu, score, apt, soft, subj) in enumerate(filtered, start=1)
         ]
 
-    fulltime_rows = (
+    fulltime_query = (
         db.query(
             User,
             func.coalesce(func.sum(ExamStudentAccess.best_score), 0.0).label("total_score"),
@@ -2501,15 +2602,33 @@ def get_admin_top50_analysis(
             func.coalesce(func.sum(ExamStudentAccess.best_subject_score), 0.0).label("subj"),
         )
         .outerjoin(ExamStudentAccess, ExamStudentAccess.student_id == User.id)
+        .outerjoin(Exam, Exam.id == ExamStudentAccess.exam_id)
         .filter(User.role == "student", User.full_training_status.is_(True))
-        .group_by(User.id)
-        .order_by(
-            func.coalesce(func.sum(ExamStudentAccess.best_score), 0.0).desc(),
-            User.reg_no.asc(),
-        )
-        .limit(50)
-        .all()
     )
+    if qualified is False:
+        fulltime_rows = []
+    else:
+        if subject:
+            fulltime_query = fulltime_query.filter(Exam.subject == subject.strip())
+        if exam_id is not None:
+            fulltime_query = fulltime_query.filter(Exam.id == exam_id)
+        if batch_number is not None:
+            fulltime_query = fulltime_query.filter(Exam.batch_number == batch_number)
+        if round_number is not None:
+            fulltime_query = fulltime_query.filter(Exam.round_number == round_number)
+        fulltime_rows = (
+            fulltime_query.group_by(User.id)
+            .order_by(
+                func.coalesce(func.sum(ExamStudentAccess.best_score), 0.0).desc(),
+                User.reg_no.asc(),
+            )
+            .all()
+        )
+    fulltime_filtered = [
+        (stu, total_score, apt, soft, subj)
+        for stu, total_score, apt, soft, subj in fulltime_rows
+        if _matches_student_filters(stu, year=year, reg_no=reg_no, branch=branch, section=section)
+    ][:50]
     fulltime_list = [
         {
             "rank": idx,
@@ -2518,14 +2637,14 @@ def get_admin_top50_analysis(
             "name": stu.name,
             "branch": stu.branch,
             "sec": stu.sec,
-            "calculated_year": stu.calculated_year,
+            "calculated_year": _resolve_student_year(stu)[0],
             "score": round(float(total_score or 0.0), 2),
             "aptitude_score": round(float(apt or 0.0), 2),
             "soft_skills_score": round(float(soft or 0.0), 2),
             "subject_score": round(float(subj or 0.0), 2),
             "status": "Full Time Selected",
         }
-        for idx, (stu, total_score, apt, soft, subj) in enumerate(fulltime_rows, start=1)
+        for idx, (stu, total_score, apt, soft, subj) in enumerate(fulltime_filtered, start=1)
     ]
 
     return {
@@ -2538,6 +2657,10 @@ def get_admin_top50_analysis(
 
 @app.get("/api/admin/report")
 def download_global_report_csv(
+    year: int | None = Query(None, ge=1, le=4),
+    reg_no: str | None = Query(None),
+    branch: str | None = Query(None),
+    section: str | None = Query(None),
     _: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
@@ -2573,14 +2696,18 @@ def download_global_report_csv(
         ]
     )
     for stu, attempted, total_score in rows:
+        if not _matches_student_filters(stu, year=year, reg_no=reg_no, branch=branch, section=section):
+            continue
+        eff_year, eff_status = _resolve_student_year(stu)
+        eff_year, eff_status = _resolve_student_year(stu)
         writer.writerow(
             [
                 stu.reg_no or "",
                 stu.name,
                 stu.branch or "",
                 stu.sec or "",
-                stu.calculated_year if stu.calculated_year is not None else "",
-                stu.study_status,
+                eff_year if eff_year is not None else "",
+                eff_status,
                 stu.current_unlocked_round,
                 stu.full_training_status,
                 int(attempted),
@@ -2600,6 +2727,11 @@ def download_global_report_csv(
 def download_exam_report_csv(
     exam_id: int,
     format: str = Query("csv", pattern="^(csv|json)$"),
+    year: int | None = Query(None, ge=1, le=4),
+    reg_no: str | None = Query(None),
+    branch: str | None = Query(None),
+    section: str | None = Query(None),
+    qualified: bool | None = Query(None),
     _: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
@@ -2621,6 +2753,12 @@ def download_exam_report_csv(
         .order_by(ExamStudentAccess.best_score.desc(), User.reg_no.asc())
         .all()
     )
+    filtered_rows = [
+        (acc, stu)
+        for acc, stu in rows
+        if _matches_student_filters(stu, year=year, reg_no=reg_no, branch=branch, section=section)
+        and (qualified is None or bool(acc.is_qualified) is qualified)
+    ]
 
     if format == "json":
         return [
@@ -2629,8 +2767,8 @@ def download_exam_report_csv(
                 "name": stu.name,
                 "branch": stu.branch or "",
                 "sec": stu.sec or "",
-                "calculated_year": stu.calculated_year,
-                "study_status": stu.study_status,
+                "calculated_year": _resolve_student_year(stu)[0],
+                "study_status": _resolve_student_year(stu)[1],
                 "exam_title": exam.title,
                 "subject": exam.subject,
                 "round_number": exam.round_number,
@@ -2646,7 +2784,7 @@ def download_exam_report_csv(
                 "full_training_status": stu.full_training_status,
                 "latest_submitted_at": latest_sub_map[stu.id].isoformat() if latest_sub_map.get(stu.id) else None,
             }
-            for acc, stu in rows
+            for acc, stu in filtered_rows
         ]
 
     output = io.StringIO()
@@ -2676,7 +2814,9 @@ def download_exam_report_csv(
         ]
     )
 
-    for acc, stu in rows:
+    for acc, stu in filtered_rows:
+        eff_year, eff_status = _resolve_student_year(stu)
+        eff_year, eff_status = _resolve_student_year(stu)
         latest_ts = latest_sub_map.get(stu.id)
         writer.writerow(
             [
@@ -2684,8 +2824,8 @@ def download_exam_report_csv(
                 stu.name,
                 stu.branch or "",
                 stu.sec or "",
-                stu.calculated_year if stu.calculated_year is not None else "",
-                stu.study_status,
+                eff_year if eff_year is not None else "",
+                eff_status,
                 exam.title,
                 exam.subject,
                 exam.round_number,

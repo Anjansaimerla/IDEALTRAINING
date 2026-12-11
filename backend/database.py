@@ -16,7 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Session, relationship, sessionmaker
 
-from backend.utils import hash_password
+from backend.utils import compute_cohort_start_year, hash_password
 
 RAW_DATABASE_URL = os.getenv(
     "DATABASE_URL",
@@ -56,6 +56,7 @@ class User(Base):
     branch = Column(String(50), nullable=True)
     sec = Column(String(20), nullable=True)
     joining_year = Column(Integer, nullable=True)
+    cohort_start_year = Column(Integer, nullable=True)
     calculated_year = Column(Integer, nullable=True)
     study_status = Column(String(30), nullable=False, default="Active")
     password_hash = Column(String(255), nullable=True)
@@ -234,6 +235,7 @@ def init_db() -> None:
                 migrations = [
                     "ALTER TABLE exams ADD COLUMN IF NOT EXISTS is_finished BOOLEAN NOT NULL DEFAULT FALSE",
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS plain_password VARCHAR(20)",
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS cohort_start_year INTEGER",
                     "ALTER TABLE questions ADD COLUMN IF NOT EXISTS section VARCHAR(40) NOT NULL DEFAULT 'Subject'",
                     "ALTER TABLE questions ADD COLUMN IF NOT EXISTS statement_hash VARCHAR(64)",
                     "ALTER TABLE questions ADD COLUMN IF NOT EXISTS options JSON",
@@ -269,6 +271,19 @@ def init_db() -> None:
             db = SessionLocal()
             try:
                 seed_admin(db)
+                legacy_students = (
+                    db.query(User)
+                    .filter(User.role == "student", User.cohort_start_year.is_(None))
+                    .all()
+                )
+                if legacy_students:
+                    for stu in legacy_students:
+                        yr = stu.calculated_year
+                        if yr is None:
+                            yr = 5 if stu.study_status == "Graduated" else 1
+                        ref_dt = stu.created_at or utc_now()
+                        stu.cohort_start_year = compute_cohort_start_year(int(yr), ref_dt)
+                    db.commit()
             finally:
                 db.close()
         finally:

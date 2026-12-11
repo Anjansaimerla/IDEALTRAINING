@@ -51,6 +51,33 @@ def decode_access_token(token: str) -> dict[str, Any]:
     return jwt.decode(token, _get_secret_key(), algorithms=[ALGORITHM])
 
 
+def get_academic_cycle_year(ref_date: date | datetime | None = None) -> int:
+    """
+    March-to-March academic cycle year:
+      - March 1 through Dec 31 -> ref_date.year
+      - Jan 1 through end of Feb -> ref_date.year - 1
+    """
+    dt = ref_date or date.today()
+    return dt.year if dt.month >= 3 else dt.year - 1
+
+
+def compute_cohort_start_year(selected_year: int, ref_date: date | datetime | None = None) -> int:
+    return get_academic_cycle_year(ref_date) - (int(selected_year) - 1)
+
+
+def compute_effective_year(
+    cohort_start_year: int | None,
+    ref_date: date | datetime | None = None,
+    max_year: int = 4,
+) -> tuple[int | None, str]:
+    if cohort_start_year is None:
+        return None, "Invalid"
+    raw_year = max(1, get_academic_cycle_year(ref_date) - int(cohort_start_year) + 1)
+    if raw_year > max_year:
+        return None, "Graduated"
+    return raw_year, "Active"
+
+
 def calculate_academic_year(
     reg_no: str,
     ref_date: date | None = None,

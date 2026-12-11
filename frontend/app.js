@@ -65,23 +65,20 @@ async function apiFetch(path, options = {}) {
   return res;
 }
 
-function computeAcademicYear(regNo) {
-  const cleaned = (regNo || "").trim();
-  const m = cleaned.match(/^(\d{2})/);
-  if (!m) return { joiningYear: null, studyYear: null, status: "Invalid" };
-  const yy = parseInt(m[1], 10);
-  const now = new Date();
+function getAcademicCycleYear(now = new Date()) {
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1;
-  const century = Math.floor(currentYear / 100) * 100;
-  let joiningYear = century + yy;
-  if (joiningYear > currentYear + 1) joiningYear -= 100;
+  return currentMonth >= 3 ? currentYear : currentYear - 1;
+}
 
-  const academicYearStart = currentMonth >= 3 ? currentYear : currentYear - 1;
-  const raw = academicYearStart - joiningYear + 1;
-  if (raw < 1) return { joiningYear, studyYear: null, status: "Invalid" };
-  if (raw > 4) return { joiningYear, studyYear: null, status: "Graduated" };
-  return { joiningYear, studyYear: raw, status: "Active" };
+function computeCohortFromSelectedYear(selectedYear) {
+  const yr = Number(selectedYear);
+  if (!Number.isInteger(yr) || yr < 1 || yr > 4) {
+    return { cohortStart: null, studyYear: null, status: "Select Year" };
+  }
+  const cycleYear = getAcademicCycleYear();
+  const cohortStart = cycleYear - (yr - 1);
+  return { cohortStart, studyYear: yr, status: "Active" };
 }
 
 // --- Auth Gateway ---
@@ -95,21 +92,20 @@ function switchAuthTab(mode) {
 }
 
 function updateAcademicYearPreview() {
-  const regNo = $("reg-no").value;
-  if (!regNo.trim()) {
+  const selectedYear = $("reg-year")?.value || "";
+  const { cohortStart, studyYear, status } = computeCohortFromSelectedYear(selectedYear);
+  const pill = $("preview-status-pill");
+  if (!studyYear) {
     $("preview-joining").textContent = "--";
     $("preview-study-year").textContent = "--";
-    $("preview-status-pill").textContent = "Awaiting Reg No";
-    $("preview-status-pill").className = "pill pill-muted";
+    pill.textContent = "Select Year";
+    pill.className = "pill pill-muted";
     return;
   }
-  const { joiningYear, studyYear, status } = computeAcademicYear(regNo);
-  $("preview-joining").textContent = joiningYear ?? "--";
-  $("preview-study-year").textContent = studyYear ? `Year ${studyYear}` : status;
-  const pill = $("preview-status-pill");
+  $("preview-joining").textContent = `${cohortStart} Cohort`;
+  $("preview-study-year").textContent = `Year ${studyYear}`;
   pill.textContent = status;
-  pill.className =
-    status === "Active" ? "pill pill-success" : status === "Graduated" ? "pill pill-warning" : "pill pill-danger";
+  pill.className = "pill pill-success";
 }
 
 function updatePasswordCounter() {
@@ -141,6 +137,10 @@ async function handleLogin(e) {
 
 async function handleRegister(e) {
   e.preventDefault();
+  const current_year = Number($("reg-year").value);
+  if (!Number.isInteger(current_year) || current_year < 1 || current_year > 4) {
+    return showToast("Please select your Current Academic Year (1–4).", "error");
+  }
   const password = $("reg-password").value;
   const confirm_password = $("reg-confirm").value;
   if (password.length > 8) return showToast("Password must be at most 8 characters.", "error");
@@ -154,6 +154,7 @@ async function handleRegister(e) {
         reg_no: $("reg-no").value.trim().toUpperCase(),
         branch: $("reg-branch").value.trim().toUpperCase(),
         sec: $("reg-sec").value.trim().toUpperCase(),
+        current_year,
         password,
         confirm_password,
       }),
@@ -1201,7 +1202,16 @@ function openStudentManageModal(studentId) {
         <label for="ms-password">Reset Password (optional, max 8 chars)</label>
         <input id="ms-password" type="text" maxlength="8" placeholder="Leave blank to keep unchanged" class="mono" />
       </div>
-      <div class="grid-2">
+      <div class="grid-3">
+        <div class="field">
+          <label for="ms-year">Current Academic Year</label>
+          <select id="ms-year" class="select-input">
+            <option value="1" ${stu.calculated_year === 1 ? "selected" : ""}>Year 1</option>
+            <option value="2" ${stu.calculated_year === 2 ? "selected" : ""}>Year 2</option>
+            <option value="3" ${stu.calculated_year === 3 ? "selected" : ""}>Year 3</option>
+            <option value="4" ${stu.calculated_year === 4 ? "selected" : ""}>Year 4</option>
+          </select>
+        </div>
         <div class="field">
           <label for="ms-round">Unlocked Round</label>
           <select id="ms-round" class="select-input">
@@ -1227,6 +1237,7 @@ function openStudentManageModal(studentId) {
     e.preventDefault();
     const pw = $("ms-password").value.trim();
     const payload = {
+      current_year: Number($("ms-year").value),
       current_unlocked_round: Number($("ms-round").value),
       full_training_status: $("ms-training").value === "true",
     };
@@ -2286,11 +2297,35 @@ async function renderLeaderboardInto(tbodyId, examId) {
   }
 }
 
+function buildAnalysisQueryParams(includeExam = true) {
+  const params = new URLSearchParams();
+  const examId = includeExam ? ($("adm-lb-exam-filter")?.value || "") : "";
+  const regNo = ($("ana-f-search")?.value || "").trim().toUpperCase();
+  const year = $("ana-f-year")?.value || "";
+  const branch = ($("ana-f-branch")?.value || "").trim().toUpperCase();
+  const sec = ($("ana-f-sec")?.value || "").trim().toUpperCase();
+  const subject = $("ana-f-subject")?.value || "";
+  const round = $("ana-f-round")?.value || "";
+  const batch = ($("ana-f-batch")?.value || "").trim();
+  const qualified = $("ana-f-qualified")?.value || "";
+  if (examId) params.set("exam_id", examId);
+  if (regNo) params.set("reg_no", regNo);
+  if (year && ["1", "2", "3", "4"].includes(year)) params.set("year", year);
+  if (branch) params.set("branch", branch);
+  if (sec) params.set("section", sec);
+  if (subject) params.set("subject", subject);
+  if (round) params.set("round_number", round);
+  if (batch) params.set("batch_number", batch);
+  if (qualified) params.set("qualified", qualified);
+  return params;
+}
+
 async function loadAdminLeaderboard() {
   const examId = $("adm-lb-exam-filter").value;
   $("adm-download-json-btn").disabled = !examId;
   try {
-    const qs = examId ? `?exam_id=${encodeURIComponent(examId)}` : "";
+    const params = buildAnalysisQueryParams(true);
+    const qs = params.toString() ? `?${params.toString()}` : "";
     const [lbRows, logRows] = await Promise.all([
       apiFetch(`/api/leaderboard${qs}`),
       apiFetch(`/api/admin/logs${qs}`),
@@ -2304,6 +2339,10 @@ async function loadAdminLeaderboard() {
 }
 
 function renderFilteredAnalysis() {
+  const subj = $("ana-f-subject")?.value || "";
+  const batch = ($("ana-f-batch")?.value || "").trim();
+  const qual = $("ana-f-qualified")?.value || "";
+
   const lbFiltered = applyFilterAndSort(state.adminLeaderboardRows, "ana", "current_unlocked_round");
   const lbTbody = $("admin-leaderboard-tbody");
   if (!lbFiltered.length) {
@@ -2327,7 +2366,11 @@ function renderFilteredAnalysis() {
       .join("");
   }
 
-  const logFiltered = applyFilterAndSort(state.adminLogRows, "ana", "round_number");
+  let logFiltered = applyFilterAndSort(state.adminLogRows, "ana", "round_number");
+  if (subj) logFiltered = logFiltered.filter((l) => l.subject === subj);
+  if (batch) logFiltered = logFiltered.filter((l) => String(l.batch_number || 1) === batch);
+  if (qual === "true") logFiltered = logFiltered.filter((l) => Boolean(l.is_qualified));
+  if (qual === "false") logFiltered = logFiltered.filter((l) => !l.is_qualified);
   const logTbody = $("admin-logs-tbody");
   if (!logFiltered.length) {
     logTbody.innerHTML = `<tr><td colspan="9" class="card-sub">No exam submission logs match the filters.</td></tr>`;
@@ -2352,9 +2395,28 @@ function renderFilteredAnalysis() {
   }
 }
 
+function buildTop50QueryParams() {
+  const params = new URLSearchParams();
+  const regNo = ($("top50-f-search")?.value || "").trim().toUpperCase();
+  const year = $("top50-f-year")?.value || "";
+  const subject = $("top50-f-subject")?.value || "";
+  const branch = ($("top50-f-branch")?.value || "").trim().toUpperCase();
+  const sec = ($("top50-f-sec")?.value || "").trim().toUpperCase();
+  const batch = ($("top50-f-batch")?.value || "").trim();
+  if (regNo) params.set("reg_no", regNo);
+  if (year) params.set("year", year);
+  if (subject) params.set("subject", subject);
+  if (branch) params.set("branch", branch);
+  if (sec) params.set("section", sec);
+  if (batch) params.set("batch_number", batch);
+  return params;
+}
+
 async function loadAdminTop50() {
   try {
-    state.adminTop50 = await apiFetch("/api/admin/analysis/top50");
+    const params = buildTop50QueryParams();
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    state.adminTop50 = await apiFetch(`/api/admin/analysis/top50${qs}`);
     renderAdminTop50Table();
   } catch (err) {
     showToast(err.message, "error");
@@ -2388,9 +2450,12 @@ function renderAdminTop50Table() {
 
 async function downloadExamReport(examId, format = "csv") {
   try {
+    const params = buildAnalysisQueryParams(false);
+    if (examId) params.set("format", format);
+    const qs = params.toString() ? `?${params.toString()}` : "";
     const endpoint = examId
-      ? `/api/admin/exams/${examId}/report?format=${format}`
-      : "/api/admin/report";
+      ? `/api/admin/exams/${examId}/report${qs}`
+      : `/api/admin/report${qs}`;
     const filename = examId
       ? `ideal_training_exam_${examId}_report.${format}`
       : "ideal_training_global_report.csv";
@@ -2442,7 +2507,7 @@ function bindTabs(selector, prefix, onSwitch) {
 document.addEventListener("DOMContentLoaded", () => {
   $("tab-login").addEventListener("click", () => switchAuthTab("login"));
   $("tab-register").addEventListener("click", () => switchAuthTab("register"));
-  $("reg-no").addEventListener("input", updateAcademicYearPreview);
+  $("reg-year").addEventListener("change", updateAcademicYearPreview);
   $("reg-password").addEventListener("input", updatePasswordCounter);
 
   $("login-form").addEventListener("submit", handleLogin);
@@ -2516,12 +2581,51 @@ document.addEventListener("DOMContentLoaded", () => {
     $(`ex-f-${k}`).addEventListener("change", renderEligibleChecklist);
     $(`ros-f-${k}`).addEventListener("change", renderRosterStudentsTable);
     $(`acc-f-${k}`).addEventListener("change", renderAdminAccessTable);
-    $(`ana-f-${k}`).addEventListener("change", renderFilteredAnalysis);
+    if (k === "sort") {
+      $(`ana-f-${k}`).addEventListener("change", renderFilteredAnalysis);
+    } else {
+      $(`ana-f-${k}`).addEventListener("change", loadAdminLeaderboard);
+    }
   });
+  ["ana-f-subject", "ana-f-qualified"].forEach((id) => {
+    $(id)?.addEventListener("change", loadAdminLeaderboard);
+  });
+  let anaTimer = null;
+  const debouncedAnaLoad = () => {
+    clearTimeout(anaTimer);
+    anaTimer = setTimeout(loadAdminLeaderboard, 220);
+  };
+  $("ana-f-search").addEventListener("input", debouncedAnaLoad);
+  $("ana-f-batch")?.addEventListener("input", debouncedAnaLoad);
+  $("ana-f-clear")?.addEventListener("click", () => {
+    ["ana-f-search", "ana-f-year", "ana-f-branch", "ana-f-sec", "ana-f-subject", "ana-f-round", "ana-f-batch", "ana-f-qualified"].forEach((id) => {
+      if ($(id)) $(id).value = "";
+    });
+    $("ana-f-sort").value = "rank_asc";
+    loadAdminLeaderboard();
+  });
+
+  let top50Timer = null;
+  const debouncedTop50Load = () => {
+    clearTimeout(top50Timer);
+    top50Timer = setTimeout(loadAdminTop50, 220);
+  };
+  ["top50-f-year", "top50-f-subject"].forEach((id) => {
+    $(id)?.addEventListener("change", loadAdminTop50);
+  });
+  ["top50-f-search", "top50-f-branch", "top50-f-sec", "top50-f-batch"].forEach((id) => {
+    $(id)?.addEventListener("input", debouncedTop50Load);
+  });
+  $("top50-f-clear")?.addEventListener("click", () => {
+    ["top50-f-search", "top50-f-year", "top50-f-subject", "top50-f-branch", "top50-f-sec", "top50-f-batch"].forEach((id) => {
+      if ($(id)) $(id).value = "";
+    });
+    loadAdminTop50();
+  });
+
   $("ex-f-search").addEventListener("input", renderEligibleChecklist);
   $("ros-f-search").addEventListener("input", renderRosterStudentsTable);
   $("acc-f-search").addEventListener("input", renderAdminAccessTable);
-  $("ana-f-search").addEventListener("input", renderFilteredAnalysis);
 
   $("ex-round").addEventListener("change", renderEligibleChecklist);
   $("ex-select-filtered-btn").addEventListener("click", () => {
