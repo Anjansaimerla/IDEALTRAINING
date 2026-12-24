@@ -842,6 +842,25 @@ def update_student_by_admin(
     return _serialize_user(student, include_password=True)
 
 
+@app.delete("/api/admin/students/{student_id}")
+def delete_student_by_admin(
+    student_id: int,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    student = db.query(User).filter(User.id == student_id, User.role == "student").first()
+    if not student:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student not found.")
+
+    reg_no = student.reg_no
+    db.query(LeaderboardSnapshot).filter(LeaderboardSnapshot.student_id == student_id).delete(synchronize_session=False)
+    db.query(ExamSubmission).filter(ExamSubmission.student_id == student_id).delete(synchronize_session=False)
+    db.query(ExamStudentAccess).filter(ExamStudentAccess.student_id == student_id).delete(synchronize_session=False)
+    db.delete(student)
+    db.commit()
+    return {"deleted": True, "id": student_id, "reg_no": reg_no}
+
+
 # --- Admin Exam Management ---
 
 

@@ -1191,13 +1191,22 @@ async function loadAdminStudents() {
 }
 
 function openStudentManageModal(studentId) {
-  const stu = state.adminStudents.find((s) => s.id === studentId);
+  const stu =
+    state.adminStudents.find((s) => s.id === studentId) ||
+    state.adminAccessRows.find((r) => r.student_id === studentId);
   if (!stu) return;
+  const targetId = stu.id || stu.student_id;
 
   $("modal-title").textContent = `Manage Student · ${stu.reg_no}`;
   $("modal-sub").textContent = `${stu.name} (${stu.branch || "-"} / ${stu.sec || "-"})`;
   $("modal-body").innerHTML = `
     <form id="modal-student-form" class="form-stack">
+      <div class="elevated-panel">
+        <span class="metric-caption">Current Password</span>
+        <div class="mono tabular mt-1">
+          <strong>${stu.plain_password ? escapeHtml(stu.plain_password) : "Not Set / Unregistered"}</strong>
+        </div>
+      </div>
       <div class="field">
         <label for="ms-password">Reset Password (optional, max 8 chars)</label>
         <input id="ms-password" type="text" maxlength="8" placeholder="Leave blank to keep unchanged" class="mono" />
@@ -1228,7 +1237,10 @@ function openStudentManageModal(studentId) {
           </select>
         </div>
       </div>
-      <button class="btn btn-primary" type="submit">Save Changes</button>
+      <div class="inline-controls">
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+        <button id="ms-delete-btn" class="btn btn-danger" type="button">Delete Student</button>
+      </div>
     </form>
   `;
   $("modal-overlay").classList.remove("hidden");
@@ -1244,13 +1256,25 @@ function openStudentManageModal(studentId) {
     if (pw) payload.new_password = pw;
 
     try {
-      await apiFetch(`/api/admin/students/${stu.id}`, {
+      await apiFetch(`/api/admin/students/${targetId}`, {
         method: "PATCH",
         body: JSON.stringify(payload),
       });
       showToast(`Updated ${stu.reg_no}`, "success");
       closeModal();
       await Promise.all([loadAdminStudents(), loadAdminAccess()]);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+
+  $("ms-delete-btn").addEventListener("click", async () => {
+    if (!confirm(`Delete student ${stu.reg_no} (${stu.name}) and all their exam records?`)) return;
+    try {
+      await apiFetch(`/api/admin/students/${targetId}`, { method: "DELETE" });
+      showToast(`Deleted student ${stu.reg_no}`, "info");
+      closeModal();
+      await Promise.all([loadAdminStudents(), loadAdminAccess(), loadAdminExams()]);
     } catch (err) {
       showToast(err.message, "error");
     }
