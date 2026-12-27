@@ -1196,6 +1196,11 @@ function openStudentManageModal(studentId) {
     state.adminAccessRows.find((r) => r.student_id === studentId);
   if (!stu) return;
   const targetId = stu.id || stu.student_id;
+  const currentBranch = (stu.branch || "").trim().toUpperCase();
+  const branchOptions = ["CSE", "CSE(AIML)", "MEC", "ECE"];
+  if (currentBranch && !branchOptions.includes(currentBranch)) {
+    branchOptions.unshift(currentBranch);
+  }
 
   $("modal-title").textContent = `Manage Student · ${stu.reg_no}`;
   $("modal-sub").textContent = `${stu.name} (${stu.branch || "-"} / ${stu.sec || "-"})`;
@@ -1205,6 +1210,40 @@ function openStudentManageModal(studentId) {
         <span class="metric-caption">Current Password</span>
         <div class="mono tabular mt-1">
           <strong>${stu.plain_password ? escapeHtml(stu.plain_password) : "Not Set / Unregistered"}</strong>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="ms-reg-no">Registration No</label>
+          <input id="ms-reg-no" type="text" value="${escapeHtml(stu.reg_no || "")}" required class="mono uppercase" />
+        </div>
+        <div class="field">
+          <label for="ms-name">Full Name</label>
+          <input id="ms-name" type="text" value="${escapeHtml(stu.name || "")}" required />
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="ms-branch">Branch</label>
+          <select id="ms-branch" class="select-input" required>
+            ${branchOptions
+              .map(
+                (b) =>
+                  `<option value="${escapeHtml(b)}" ${currentBranch === b ? "selected" : ""}>${escapeHtml(b)}</option>`
+              )
+              .join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="ms-sec">Section</label>
+          <input id="ms-sec" type="text" value="${escapeHtml(stu.sec || "")}" required class="uppercase" />
+        </div>
+        <div class="field">
+          <label for="ms-registered">Account Status</label>
+          <select id="ms-registered" class="select-input">
+            <option value="true" ${stu.is_registered ? "selected" : ""}>Active</option>
+            <option value="false" ${!stu.is_registered ? "selected" : ""}>Pending</option>
+          </select>
         </div>
       </div>
       <div class="field">
@@ -1249,6 +1288,11 @@ function openStudentManageModal(studentId) {
     e.preventDefault();
     const pw = $("ms-password").value.trim();
     const payload = {
+      reg_no: $("ms-reg-no").value.trim().toUpperCase(),
+      name: $("ms-name").value.trim(),
+      branch: $("ms-branch").value.trim().toUpperCase(),
+      sec: $("ms-sec").value.trim().toUpperCase(),
+      is_registered: $("ms-registered").value === "true",
       current_year: Number($("ms-year").value),
       current_unlocked_round: Number($("ms-round").value),
       full_training_status: $("ms-training").value === "true",
@@ -1260,9 +1304,9 @@ function openStudentManageModal(studentId) {
         method: "PATCH",
         body: JSON.stringify(payload),
       });
-      showToast(`Updated ${stu.reg_no}`, "success");
+      showToast(`Updated ${payload.reg_no}`, "success");
       closeModal();
-      await Promise.all([loadAdminStudents(), loadAdminAccess()]);
+      await Promise.all([loadAdminStudents(), loadAdminAccess(), loadAdminExams()]);
     } catch (err) {
       showToast(err.message, "error");
     }

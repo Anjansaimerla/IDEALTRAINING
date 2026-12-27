@@ -301,10 +301,15 @@ class ReuseExamBatchRequest(BaseModel):
 
 
 class AdminStudentUpdateRequest(BaseModel):
+    reg_no: str | None = None
+    name: str | None = None
+    branch: str | None = None
+    sec: str | None = None
     new_password: str | None = Field(None, max_length=8)
     current_year: int | None = Field(None, ge=1, le=4)
     current_unlocked_round: int | None = Field(None, ge=1, le=3)
     full_training_status: bool | None = None
+    is_registered: bool | None = None
 
 
 # --- Auth Helpers ---
@@ -650,6 +655,11 @@ def register_student(payload: StudentRegisterRequest, request: Request, db: Sess
 
     if not reg_no or not name or not branch or not sec:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="All fields are required.")
+    if branch not in {"CSE", "CSE(AIML)", "MEC", "ECE"}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Branch must be one of CSE, CSE(AIML), MEC, or ECE.",
+        )
 
     cohort_start = compute_cohort_start_year(payload.current_year)
     calculated_year = payload.current_year
@@ -817,6 +827,33 @@ def update_student_by_admin(
     if not student:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student not found.")
 
+    if payload.reg_no is not None:
+        new_reg_no = payload.reg_no.strip().upper()
+        if not new_reg_no:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration number cannot be empty.")
+        duplicate = (
+            db.query(User)
+            .filter(User.reg_no == new_reg_no, User.role == "student", User.id != student_id)
+            .first()
+        )
+        if duplicate:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Registration number already exists.")
+        student.reg_no = new_reg_no
+    if payload.name is not None:
+        new_name = payload.name.strip()
+        if not new_name:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Name cannot be empty.")
+        student.name = new_name
+    if payload.branch is not None:
+        new_branch = payload.branch.strip().upper()
+        if not new_branch:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Branch cannot be empty.")
+        student.branch = new_branch
+    if payload.sec is not None:
+        new_sec = payload.sec.strip().upper()
+        if not new_sec:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Section cannot be empty.")
+        student.sec = new_sec
     if payload.new_password is not None:
         if len(payload.new_password) == 0 or len(payload.new_password) > 8:
             raise HTTPException(
@@ -826,6 +863,8 @@ def update_student_by_admin(
         student.password_hash = hash_password(payload.new_password)
         student.plain_password = payload.new_password
         student.is_registered = True
+    if payload.is_registered is not None:
+        student.is_registered = payload.is_registered
     if payload.current_year is not None:
         cohort_start = compute_cohort_start_year(payload.current_year)
         student.joining_year = cohort_start

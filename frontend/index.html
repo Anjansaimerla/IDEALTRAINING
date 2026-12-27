@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/static/styles.css?v=20261224_1" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261227_1" />
 </head>
 <body>
   <div id="toast-container" aria-live="polite"></div>
@@ -88,7 +88,13 @@
           </div>
           <div class="field">
             <label for="reg-branch">Branch</label>
-            <input id="reg-branch" type="text" placeholder="e.g. CSE" required class="uppercase" />
+            <select id="reg-branch" class="select-input" required>
+              <option value="">Select Branch</option>
+              <option value="CSE">CSE</option>
+              <option value="CSE(AIML)">CSE(AIML)</option>
+              <option value="MEC">MEC</option>
+              <option value="ECE">ECE</option>
+            </select>
           </div>
           <div class="field">
             <label for="reg-sec">Section</label>
@@ -891,6 +897,6 @@
     </div>
   </div>
 
-  <script type="module" src="/static/app.js?v=20261224_1"></script>
+  <script type="module" src="/static/app.js?v=20261227_1"></script>
 </body>
 </html>
