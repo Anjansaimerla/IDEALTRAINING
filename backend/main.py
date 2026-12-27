@@ -660,6 +660,11 @@ def register_student(payload: StudentRegisterRequest, request: Request, db: Sess
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Branch must be one of CSE, CSE(AIML), MEC, or ECE.",
         )
+    if sec not in {"A", "B", "C", "D"}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Section must be one of A, B, C, or D.",
+        )
 
     cohort_start = compute_cohort_start_year(payload.current_year)
     calculated_year = payload.current_year

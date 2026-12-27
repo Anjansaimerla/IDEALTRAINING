@@ -1201,6 +1201,11 @@ function openStudentManageModal(studentId) {
   if (currentBranch && !branchOptions.includes(currentBranch)) {
     branchOptions.unshift(currentBranch);
   }
+  const currentSec = (stu.sec || "").trim().toUpperCase();
+  const secOptions = ["A", "B", "C", "D"];
+  if (currentSec && !secOptions.includes(currentSec)) {
+    secOptions.unshift(currentSec);
+  }
 
   $("modal-title").textContent = `Manage Student · ${stu.reg_no}`;
   $("modal-sub").textContent = `${stu.name} (${stu.branch || "-"} / ${stu.sec || "-"})`;
@@ -1236,7 +1241,14 @@ function openStudentManageModal(studentId) {
         </div>
         <div class="field">
           <label for="ms-sec">Section</label>
-          <input id="ms-sec" type="text" value="${escapeHtml(stu.sec || "")}" required class="uppercase" />
+          <select id="ms-sec" class="select-input" required>
+            ${secOptions
+              .map(
+                (s) =>
+                  `<option value="${escapeHtml(s)}" ${currentSec === s ? "selected" : ""}>${escapeHtml(s)}</option>`
+              )
+              .join("")}
+          </select>
         </div>
         <div class="field">
           <label for="ms-registered">Account Status</label>
