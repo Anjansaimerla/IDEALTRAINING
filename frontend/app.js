@@ -1938,10 +1938,11 @@ async function inspectExamQuestions(examId) {
 
 async function openCachedPoolModal() {
   try {
-    const [stats, questions] = await Promise.all([
+    const [stats, initialQuestions] = await Promise.all([
       apiFetch("/api/admin/cache/stats"),
-      apiFetch("/api/admin/questions?limit=500"),
+      apiFetch("/api/admin/questions?limit=2000"),
     ]);
+    let questions = initialQuestions;
 
     const categories = ["", ...stats.map((s) => s.category)];
     const totalFresh = stats.reduce((acc, s) => acc + (s.fresh_available || 0), 0);
@@ -2024,8 +2025,20 @@ async function openCachedPoolModal() {
         : `<p class="card-sub">No cached questions match the selected filters. Use Seed / Top Up Cache or Prepare with Cached Pool to load the offline seed.</p>`;
     };
 
+    const refreshAndRender = async () => {
+      const cat = $("cp-cat-filter").value;
+      const diff = $("cp-diff-filter").value;
+      const st = $("cp-status-filter").value;
+      const params = new URLSearchParams({ limit: "2000" });
+      if (cat) params.set("subject", cat);
+      if (diff) params.set("difficulty", diff);
+      if (st === "fresh") params.set("only_unused", "true");
+      questions = await apiFetch(`/api/admin/questions?${params.toString()}`);
+      renderList();
+    };
+
     ["cp-cat-filter", "cp-diff-filter", "cp-status-filter"].forEach((id) => {
-      $(id).addEventListener("change", renderList);
+      $(id).addEventListener("change", refreshAndRender);
     });
     renderList();
     $("modal-overlay").classList.remove("hidden");

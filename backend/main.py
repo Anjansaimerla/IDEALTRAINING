@@ -1799,7 +1799,7 @@ def list_bank_questions(
     subject: str | None = Query(None),
     difficulty: str | None = Query(None),
     only_unused: bool = Query(False),
-    limit: int = Query(150, ge=1, le=500),
+    limit: int = Query(150, ge=1, le=2000),
     _: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
