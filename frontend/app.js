@@ -1938,11 +1938,13 @@ async function inspectExamQuestions(examId) {
 
 async function openCachedPoolModal() {
   try {
-    const [stats, initialQuestions] = await Promise.all([
+    const PAGE_SIZE = 10;
+    const [stats, firstPage] = await Promise.all([
       apiFetch("/api/admin/cache/stats"),
-      apiFetch("/api/admin/questions?limit=2000"),
+      apiFetch(`/api/admin/questions/paged?page=1&page_size=${PAGE_SIZE}`),
     ]);
-    let questions = initialQuestions;
+    let pageData = firstPage;
+    let currentPage = 1;
 
     const categories = ["", ...stats.map((s) => s.category)];
     const totalFresh = stats.reduce((acc, s) => acc + (s.fresh_available || 0), 0);
@@ -1969,25 +1971,24 @@ async function openCachedPoolModal() {
           </select>
           <span id="cp-count-pill" class="pill pill-muted mono tabular"></span>
         </div>
-        <div id="cp-questions-list" class="form-stack" style="max-height:60vh; overflow:auto;"></div>
+        <div id="cp-questions-list" class="form-stack" style="max-height:55vh; overflow:auto;"></div>
+        <div class="inline-controls" style="justify-content:space-between; align-items:center;">
+          <button id="cp-prev-btn" class="btn btn-ghost btn-sm" type="button">Previous</button>
+          <span id="cp-page-info" class="card-sub mono tabular"></span>
+          <button id="cp-next-btn" class="btn btn-ghost btn-sm" type="button">Next</button>
+        </div>
       </div>
     `;
 
     const renderList = () => {
-      const cat = $("cp-cat-filter").value;
-      const diff = $("cp-diff-filter").value;
-      const st = $("cp-status-filter").value;
-      const filtered = questions.filter((q) => {
-        if (cat && q.subject !== cat) return false;
-        if (diff && q.difficulty !== diff) return false;
-        if (st === "fresh" && q.used_in_exams) return false;
-        if (st === "used" && !q.used_in_exams) return false;
-        return true;
-      });
-      const freshCnt = filtered.filter((q) => !q.used_in_exams).length;
-      $("cp-count-pill").textContent = `${filtered.length} shown (${freshCnt} fresh)`;
-      $("cp-questions-list").innerHTML = filtered.length
-        ? filtered
+      const items = pageData.items || [];
+      $("cp-count-pill").textContent = `${pageData.total} matching · 10/page`;
+      $("cp-page-info").textContent = `Page ${pageData.page} of ${pageData.total_pages}`;
+      $("cp-prev-btn").disabled = pageData.page <= 1;
+      $("cp-next-btn").disabled = pageData.page >= pageData.total_pages;
+
+      $("cp-questions-list").innerHTML = items.length
+        ? items
             .map((q) => {
               const src = (q.source_url || "").startsWith("offline://")
                 ? "Offline"
@@ -2022,24 +2023,30 @@ async function openCachedPoolModal() {
               `;
             })
             .join("")
-        : `<p class="card-sub">No cached questions match the selected filters. Use Seed / Top Up Cache or Prepare with Cached Pool to load the offline seed.</p>`;
+        : `<p class="card-sub">No cached questions match the selected filters.</p>`;
     };
 
-    const refreshAndRender = async () => {
+    const loadPage = async (targetPage) => {
+      currentPage = Math.max(1, targetPage);
       const cat = $("cp-cat-filter").value;
       const diff = $("cp-diff-filter").value;
       const st = $("cp-status-filter").value;
-      const params = new URLSearchParams({ limit: "2000" });
+      const params = new URLSearchParams({ page: String(currentPage), page_size: String(PAGE_SIZE) });
       if (cat) params.set("subject", cat);
       if (diff) params.set("difficulty", diff);
-      if (st === "fresh") params.set("only_unused", "true");
-      questions = await apiFetch(`/api/admin/questions?${params.toString()}`);
+      if (st === "fresh" || st === "used") params.set("status_filter", st);
+      pageData = await apiFetch(`/api/admin/questions/paged?${params.toString()}`);
+      currentPage = pageData.page;
       renderList();
+      $("cp-questions-list").scrollTop = 0;
     };
 
     ["cp-cat-filter", "cp-diff-filter", "cp-status-filter"].forEach((id) => {
-      $(id).addEventListener("change", refreshAndRender);
+      $(id).addEventListener("change", () => loadPage(1));
     });
+    $("cp-prev-btn").addEventListener("click", () => loadPage(currentPage - 1));
+    $("cp-next-btn").addEventListener("click", () => loadPage(currentPage + 1));
+
     renderList();
     $("modal-overlay").classList.remove("hidden");
   } catch (err) {

@@ -1793,15 +1793,29 @@ def topup_cache(
     }
 
 
-@app.get("/api/admin/questions")
-def list_bank_questions(
-    section: str | None = Query(None),
-    subject: str | None = Query(None),
-    difficulty: str | None = Query(None),
-    only_unused: bool = Query(False),
-    limit: int = Query(150, ge=1, le=2000),
-    _: User = Depends(require_admin),
-    db: Session = Depends(get_db),
+def _serialize_bank_question(item: Question, used_ids: set[int]) -> dict[str, Any]:
+    return {
+        "id": item.id,
+        "section": item.section,
+        "subject": item.subject,
+        "difficulty": item.difficulty,
+        "title": item.title,
+        "statement": item.statement,
+        "options": item.options,
+        "correct_answer": (item.test_cases[0].get("expected_output") if item.test_cases else None),
+        "explanation": item.explanation,
+        "source_url": item.source_url,
+        "used_in_exams": item.id in used_ids,
+        "is_ready": item.is_ready,
+    }
+
+
+def _build_bank_questions_query(
+    db: Session,
+    section: str | None,
+    subject: str | None,
+    difficulty: str | None,
+    status_filter: str | None,
 ):
     all_access = db.query(ExamStudentAccess.assigned_question_ids).all()
     all_extra = db.query(Exam.extra_pool_question_ids).all()
@@ -1816,26 +1830,62 @@ def list_bank_questions(
         q = q.filter(Question.subject == subject)
     if difficulty:
         q = q.filter(Question.difficulty == difficulty)
-    if only_unused and used_ids:
+    if status_filter == "fresh" and used_ids:
         q = q.filter(~Question.id.in_(used_ids))
-    rows = q.order_by(Question.id.desc()).limit(limit).all()
-    return [
-        {
-            "id": item.id,
-            "section": item.section,
-            "subject": item.subject,
-            "difficulty": item.difficulty,
-            "title": item.title,
-            "statement": item.statement,
-            "options": item.options,
-            "correct_answer": (item.test_cases[0].get("expected_output") if item.test_cases else None),
-            "explanation": item.explanation,
-            "source_url": item.source_url,
-            "used_in_exams": item.id in used_ids,
-            "is_ready": item.is_ready,
-        }
-        for item in rows
-    ]
+    elif status_filter == "used":
+        if used_ids:
+            q = q.filter(Question.id.in_(used_ids))
+        else:
+            q = q.filter(Question.id == -1)
+    return q, used_ids
+
+
+@app.get("/api/admin/questions")
+def list_bank_questions(
+    section: str | None = Query(None),
+    subject: str | None = Query(None),
+    difficulty: str | None = Query(None),
+    only_unused: bool = Query(False),
+    limit: int = Query(150, ge=1, le=2000),
+    offset: int = Query(0, ge=0),
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    q, used_ids = _build_bank_questions_query(
+        db, section, subject, difficulty, "fresh" if only_unused else None
+    )
+    rows = q.order_by(Question.id.desc()).offset(offset).limit(limit).all()
+    return [_serialize_bank_question(item, used_ids) for item in rows]
+
+
+@app.get("/api/admin/questions/paged")
+def list_bank_questions_paged(
+    section: str | None = Query(None),
+    subject: str | None = Query(None),
+    difficulty: str | None = Query(None),
+    status_filter: str | None = Query(None),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=100),
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    q, used_ids = _build_bank_questions_query(db, section, subject, difficulty, status_filter)
+    total = q.count()
+    total_pages = max(1, (total + page_size - 1) // page_size)
+    safe_page = min(page, total_pages)
+    rows = (
+        q.order_by(Question.id.desc())
+        .offset((safe_page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+    return {
+        "items": [_serialize_bank_question(item, used_ids) for item in rows],
+        "total": total,
+        "page": safe_page,
+        "page_size": page_size,
+        "total_pages": total_pages,
+    }
 
 
 @app.patch("/api/admin/questions/{question_id}")
