@@ -1936,6 +1936,104 @@ async function inspectExamQuestions(examId) {
   }
 }
 
+async function openCachedPoolModal() {
+  try {
+    const [stats, questions] = await Promise.all([
+      apiFetch("/api/admin/cache/stats"),
+      apiFetch("/api/admin/questions?limit=500"),
+    ]);
+
+    const categories = ["", ...stats.map((s) => s.category)];
+    const totalFresh = stats.reduce((acc, s) => acc + (s.fresh_available || 0), 0);
+    const totalCached = stats.reduce((acc, s) => acc + (s.total_cached || 0), 0);
+
+    $("modal-title").textContent = "Cached Question Pool";
+    $("modal-sub").textContent = `${totalCached} total cached in PostgreSQL · ${totalFresh} fresh (unused in exams)`;
+    $("modal-body").innerHTML = `
+      <div class="form-stack">
+        <div class="filter-bar compact">
+          <select id="cp-cat-filter" class="select-input">
+            ${categories.map((c) => `<option value="${escapeHtml(c)}">${c ? escapeHtml(c) : "All Categories"}</option>`).join("")}
+          </select>
+          <select id="cp-diff-filter" class="select-input">
+            <option value="">All Difficulties</option>
+            <option value="Easy">Easy (R1)</option>
+            <option value="Medium">Medium (R2)</option>
+            <option value="Hard">Hard (R3)</option>
+          </select>
+          <select id="cp-status-filter" class="select-input">
+            <option value="all">All Status</option>
+            <option value="fresh">Fresh Only</option>
+            <option value="used">Used in Exams</option>
+          </select>
+          <span id="cp-count-pill" class="pill pill-muted mono tabular"></span>
+        </div>
+        <div id="cp-questions-list" class="form-stack" style="max-height:60vh; overflow:auto;"></div>
+      </div>
+    `;
+
+    const renderList = () => {
+      const cat = $("cp-cat-filter").value;
+      const diff = $("cp-diff-filter").value;
+      const st = $("cp-status-filter").value;
+      const filtered = questions.filter((q) => {
+        if (cat && q.subject !== cat) return false;
+        if (diff && q.difficulty !== diff) return false;
+        if (st === "fresh" && q.used_in_exams) return false;
+        if (st === "used" && !q.used_in_exams) return false;
+        return true;
+      });
+      const freshCnt = filtered.filter((q) => !q.used_in_exams).length;
+      $("cp-count-pill").textContent = `${filtered.length} shown (${freshCnt} fresh)`;
+      $("cp-questions-list").innerHTML = filtered.length
+        ? filtered
+            .map((q) => {
+              const src = (q.source_url || "").startsWith("offline://")
+                ? "Offline"
+                : (q.source_url || "").startsWith("llm://")
+                ? "LLM"
+                : "Bank";
+              return `
+                <div class="elevated-panel">
+                  <div class="admin-exam-top">
+                    <strong>#${q.id} · ${escapeHtml(q.title)}</strong>
+                    <div class="inline-controls">
+                      <span class="pill pill-muted">${escapeHtml(q.subject)}</span>
+                      <span class="pill pill-accent">${escapeHtml(q.difficulty)}</span>
+                      <span class="pill ${q.used_in_exams ? "pill-warning" : "pill-success"}">${q.used_in_exams ? "Used" : "Fresh"}</span>
+                      <span class="pill pill-muted">${src}</span>
+                    </div>
+                  </div>
+                  <p style="margin:6px 0 8px;">${escapeHtml(q.statement)}</p>
+                  ${
+                    Array.isArray(q.options)
+                      ? `<ul style="margin:0 0 6px 18px; padding:0;">${q.options
+                          .map((opt) =>
+                            opt === q.correct_answer
+                              ? `<li><strong class="text-success">${escapeHtml(opt)} (Correct)</strong></li>`
+                              : `<li>${escapeHtml(opt)}</li>`
+                          )
+                          .join("")}</ul>`
+                      : ""
+                  }
+                  ${q.explanation ? `<div class="card-sub">Explanation: ${escapeHtml(q.explanation)}</div>` : ""}
+                </div>
+              `;
+            })
+            .join("")
+        : `<p class="card-sub">No cached questions match the selected filters. Use Seed / Top Up Cache or Prepare with Cached Pool to load the offline seed.</p>`;
+    };
+
+    ["cp-cat-filter", "cp-diff-filter", "cp-status-filter"].forEach((id) => {
+      $(id).addEventListener("change", renderList);
+    });
+    renderList();
+    $("modal-overlay").classList.remove("hidden");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
 async function toggleExamActive(examId, nextActive) {
   try {
     await apiFetch(`/api/admin/exams/${examId}`, {
@@ -2792,6 +2890,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("orch-gen-mode").addEventListener("change", () => {
     $("orch-mix-wrap").classList.toggle("hidden", $("orch-gen-mode").value !== "mix");
   });
+  $("orch-view-cache-btn").addEventListener("click", openCachedPoolModal);
   $("ex-select-filtered-btn").addEventListener("click", () => {
     const cbs = document.querySelectorAll("#ex-student-checklist input[type='checkbox']");
     const allChecked = Array.from(cbs).every((cb) => cb.checked);

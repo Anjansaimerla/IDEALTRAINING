@@ -1776,10 +1776,17 @@ def list_bank_questions(
     section: str | None = Query(None),
     subject: str | None = Query(None),
     difficulty: str | None = Query(None),
+    only_unused: bool = Query(False),
     limit: int = Query(150, ge=1, le=500),
     _: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
+    all_access = db.query(ExamStudentAccess.assigned_question_ids).all()
+    all_extra = db.query(Exam.extra_pool_question_ids).all()
+    used_ids = {qid for (qids,) in all_access for qid in (qids or [])} | {
+        qid for (qids,) in all_extra for qid in (qids or [])
+    }
+
     q = db.query(Question)
     if section:
         q = q.filter(Question.section == section)
@@ -1787,6 +1794,8 @@ def list_bank_questions(
         q = q.filter(Question.subject == subject)
     if difficulty:
         q = q.filter(Question.difficulty == difficulty)
+    if only_unused and used_ids:
+        q = q.filter(~Question.id.in_(used_ids))
     rows = q.order_by(Question.id.desc()).limit(limit).all()
     return [
         {
@@ -1799,6 +1808,8 @@ def list_bank_questions(
             "options": item.options,
             "correct_answer": (item.test_cases[0].get("expected_output") if item.test_cases else None),
             "explanation": item.explanation,
+            "source_url": item.source_url,
+            "used_in_exams": item.id in used_ids,
             "is_ready": item.is_ready,
         }
         for item in rows
