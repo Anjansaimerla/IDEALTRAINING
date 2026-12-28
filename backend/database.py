@@ -12,6 +12,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     create_engine,
+    inspect,
     text,
 )
 from sqlalchemy.orm import DeclarativeBase, Session, relationship, sessionmaker
@@ -227,47 +228,75 @@ def seed_admin(db: Session) -> None:
 
 
 def init_db() -> None:
-    with engine.connect() as lock_conn:
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as lock_conn:
         lock_conn.execute(text("SELECT pg_advisory_lock(847291)"))
         try:
             Base.metadata.create_all(bind=engine)
+            insp = inspect(engine)
+            existing_cols: dict[str, set[str]] = {
+                tbl: {col["name"] for col in insp.get_columns(tbl)}
+                for tbl in ("exams", "users", "questions", "exam_student_access", "exam_submissions")
+                if insp.has_table(tbl)
+            }
+
+            column_migrations: list[tuple[str, str, str]] = [
+                ("exams", "is_finished", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS is_finished BOOLEAN NOT NULL DEFAULT FALSE"),
+                ("users", "plain_password", "ALTER TABLE users ADD COLUMN IF NOT EXISTS plain_password VARCHAR(20)"),
+                ("users", "cohort_start_year", "ALTER TABLE users ADD COLUMN IF NOT EXISTS cohort_start_year INTEGER"),
+                ("questions", "section", "ALTER TABLE questions ADD COLUMN IF NOT EXISTS section VARCHAR(40) NOT NULL DEFAULT 'Subject'"),
+                ("questions", "statement_hash", "ALTER TABLE questions ADD COLUMN IF NOT EXISTS statement_hash VARCHAR(64)"),
+                ("questions", "options", "ALTER TABLE questions ADD COLUMN IF NOT EXISTS options JSON"),
+                ("questions", "explanation", "ALTER TABLE questions ADD COLUMN IF NOT EXISTS explanation TEXT"),
+                ("exam_student_access", "last_started_at", "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS last_started_at TIMESTAMPTZ"),
+                ("exam_student_access", "extra_attempts", "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS extra_attempts INTEGER NOT NULL DEFAULT 0"),
+                ("exam_student_access", "draft_state", "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS draft_state JSON"),
+                ("exams", "parent_exam_id", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS parent_exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL"),
+                ("exams", "batch_number", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS batch_number INTEGER NOT NULL DEFAULT 1"),
+                ("exams", "extra_pool_question_ids", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS extra_pool_question_ids JSON NOT NULL DEFAULT '[]'"),
+                ("exams", "aptitude_count", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS aptitude_count INTEGER NOT NULL DEFAULT 2"),
+                ("exams", "soft_skills_count", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS soft_skills_count INTEGER NOT NULL DEFAULT 2"),
+                ("exams", "subject_count", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS subject_count INTEGER NOT NULL DEFAULT 2"),
+                ("exams", "marks_per_question", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS marks_per_question DOUBLE PRECISION NOT NULL DEFAULT 4.0"),
+                ("exams", "duration_minutes", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS duration_minutes INTEGER NOT NULL DEFAULT 30"),
+                ("exams", "aptitude_cutoff", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS aptitude_cutoff DOUBLE PRECISION"),
+                ("exams", "soft_skills_cutoff", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS soft_skills_cutoff DOUBLE PRECISION"),
+                ("exams", "subject_cutoff", "ALTER TABLE exams ADD COLUMN IF NOT EXISTS subject_cutoff DOUBLE PRECISION"),
+                ("exam_student_access", "best_aptitude_score", "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_aptitude_score DOUBLE PRECISION NOT NULL DEFAULT 0.0"),
+                ("exam_student_access", "best_soft_skills_score", "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_soft_skills_score DOUBLE PRECISION NOT NULL DEFAULT 0.0"),
+                ("exam_student_access", "best_subject_score", "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_subject_score DOUBLE PRECISION NOT NULL DEFAULT 0.0"),
+                ("exam_submissions", "aptitude_score", "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS aptitude_score DOUBLE PRECISION NOT NULL DEFAULT 0.0"),
+                ("exam_submissions", "soft_skills_score", "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS soft_skills_score DOUBLE PRECISION NOT NULL DEFAULT 0.0"),
+                ("exam_submissions", "subject_score", "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS subject_score DOUBLE PRECISION NOT NULL DEFAULT 0.0"),
+            ]
+
+            for tbl, col, ddl in column_migrations:
+                if col not in existing_cols.get(tbl, set()):
+                    with engine.begin() as conn:
+                        conn.execute(text(ddl))
+
+            if insp.has_table("questions"):
+                q_uqs = {uc.get("name") for uc in insp.get_unique_constraints("questions")}
+                if "uq_question_subject_diff_title" in q_uqs:
+                    with engine.begin() as conn:
+                        conn.execute(text("ALTER TABLE questions DROP CONSTRAINT IF EXISTS uq_question_subject_diff_title"))
+                q_idxs = {idx.get("name") for idx in insp.get_indexes("questions")}
+                if "uq_question_sec_subj_stmt_hash" not in q_idxs:
+                    with engine.begin() as conn:
+                        conn.execute(
+                            text(
+                                "CREATE UNIQUE INDEX IF NOT EXISTS uq_question_sec_subj_stmt_hash "
+                                "ON questions (section, subject, statement_hash) WHERE statement_hash IS NOT NULL"
+                            )
+                        )
+
             with engine.begin() as conn:
-                migrations = [
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS is_finished BOOLEAN NOT NULL DEFAULT FALSE",
-                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS plain_password VARCHAR(20)",
-                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS cohort_start_year INTEGER",
-                    "ALTER TABLE questions ADD COLUMN IF NOT EXISTS section VARCHAR(40) NOT NULL DEFAULT 'Subject'",
-                    "ALTER TABLE questions ADD COLUMN IF NOT EXISTS statement_hash VARCHAR(64)",
-                    "ALTER TABLE questions ADD COLUMN IF NOT EXISTS options JSON",
-                    "ALTER TABLE questions ADD COLUMN IF NOT EXISTS explanation TEXT",
-                    "ALTER TABLE questions DROP CONSTRAINT IF EXISTS uq_question_subject_diff_title",
-                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_question_sec_subj_stmt_hash ON questions (section, subject, statement_hash) WHERE statement_hash IS NOT NULL",
-                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS last_started_at TIMESTAMPTZ",
-                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS extra_attempts INTEGER NOT NULL DEFAULT 0",
-                    "CREATE TABLE IF NOT EXISTS rate_limits (key VARCHAR(150) PRIMARY KEY, window_start TIMESTAMPTZ NOT NULL DEFAULT NOW(), count INTEGER NOT NULL DEFAULT 1)",
-                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS draft_state JSON",
-                    "UPDATE exam_student_access SET draft_state = NULL WHERE last_started_at IS NULL AND draft_state IS NOT NULL",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS parent_exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS batch_number INTEGER NOT NULL DEFAULT 1",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS extra_pool_question_ids JSON NOT NULL DEFAULT '[]'",
-                    "UPDATE questions SET is_ready = FALSE WHERE options IS NULL",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS aptitude_count INTEGER NOT NULL DEFAULT 2",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS soft_skills_count INTEGER NOT NULL DEFAULT 2",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS subject_count INTEGER NOT NULL DEFAULT 2",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS marks_per_question DOUBLE PRECISION NOT NULL DEFAULT 4.0",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS duration_minutes INTEGER NOT NULL DEFAULT 30",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS aptitude_cutoff DOUBLE PRECISION",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS soft_skills_cutoff DOUBLE PRECISION",
-                    "ALTER TABLE exams ADD COLUMN IF NOT EXISTS subject_cutoff DOUBLE PRECISION",
-                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_aptitude_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_soft_skills_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-                    "ALTER TABLE exam_student_access ADD COLUMN IF NOT EXISTS best_subject_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-                    "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS aptitude_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-                    "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS soft_skills_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-                    "ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS subject_score DOUBLE PRECISION NOT NULL DEFAULT 0.0",
-                ]
-                for stmt in migrations:
-                    conn.execute(text(stmt))
+                conn.execute(
+                    text(
+                        "UPDATE exam_student_access SET draft_state = NULL "
+                        "WHERE last_started_at IS NULL AND draft_state IS NOT NULL"
+                    )
+                )
+                conn.execute(text("UPDATE questions SET is_ready = FALSE WHERE options IS NULL AND is_ready IS TRUE"))
             db = SessionLocal()
             try:
                 seed_admin(db)
