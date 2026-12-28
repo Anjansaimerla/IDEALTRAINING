@@ -1,0 +1,268 @@
+{
+  "section": "Subject",
+  "subject": "C",
+  "questions": [
+    {
+      "difficulty": "Easy",
+      "title": "Sizeof Pointer vs Int",
+      "statement": "On a 64-bit system, what is `sizeof(int *)` typically?",
+      "options": ["2 bytes", "4 bytes", "8 bytes", "1 byte"],
+      "explanation": "On a 64-bit architecture, memory addresses are 64 bits wide, so any pointer (`int *`) is typically 8 bytes.",
+      "correct_answer": "8 bytes"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "String Null Terminator",
+      "statement": "How many bytes does `char s[] = \"hello\";` allocate in C?",
+      "options": ["5", "6", "4", "7"],
+      "explanation": "C strings are null-terminated (`'\\0'`), so `\"hello\"` requires 5 characters + 1 null byte = 6 bytes.",
+      "correct_answer": "6"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Malloc Return Type",
+      "statement": "What does `malloc()` return if memory allocation fails?",
+      "options": ["0xFFFFFFFF", "NULL", "-1", "Undefined garbage"],
+      "explanation": "`malloc()` returns `NULL` when the system cannot allocate the requested memory.",
+      "correct_answer": "NULL"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Pointer Dereference Basics",
+      "statement": "If `int x = 10; int *p = &x; *p = 20;`, what is the value of `x`?",
+      "options": ["10", "20", "Address of x", "Compile error"],
+      "explanation": "`*p = 20` writes 20 to the memory address stored in `p`, which is `x`.",
+      "correct_answer": "20"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Static Local Variable Lifetime",
+      "statement": "What is the lifetime of a `static` local variable declared inside a C function?",
+      "options": [
+        "Only during one call of the function",
+        "For the entire execution of the program",
+        "Until the next `free()` call",
+        "Only within the current `if` block"
+      ],
+      "explanation": "A `static` local variable has block scope but static storage duration, persisting across function calls for the program's lifetime.",
+      "correct_answer": "For the entire execution of the program"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Bitwise AND Even Check",
+      "statement": "Which expression checks if a positive integer `n` is odd using bitwise operators?",
+      "options": ["`n | 1`", "`n & 1`", "`n ^ 1`", "`~n`"],
+      "explanation": "`n & 1` isolates the least significant bit, which is 1 for odd numbers and 0 for even numbers.",
+      "correct_answer": "`n & 1`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Array Name Decay",
+      "statement": "In most expressions, what does an array name `arr` of type `int arr[10]` decay to?",
+      "options": ["`int`", "`int *` pointing to `arr[0]`", "`int **`", "`void`"],
+      "explanation": "Except when used with `sizeof` or `&`, an array name decays to a pointer to its first element (`&arr[0]`).",
+      "correct_answer": "`int *` pointing to `arr[0]`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Calloc vs Malloc Initialization",
+      "statement": "How does `calloc(n, size)` differ from `malloc(n * size)`?",
+      "options": [
+        "`calloc` allocates on the stack",
+        "`calloc` zero-initializes all allocated bytes",
+        "`calloc` does not require `free()`",
+        "`malloc` is always slower"
+      ],
+      "explanation": "`calloc` initializes the allocated memory to zero, whereas `malloc` leaves the memory uninitialized.",
+      "correct_answer": "`calloc` zero-initializes all allocated bytes"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Pointer Arithmetic Step Size",
+      "statement": "If `int *p = (int *)1000;` and `sizeof(int) == 4`, what is the value of `p + 3`?",
+      "options": ["1003", "1006", "1012", "1004"],
+      "explanation": "Pointer arithmetic scales by `sizeof(*p)`: `1000 + 3 * 4 = 1012`.",
+      "correct_answer": "1012"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Macro Side Effect Trap",
+      "statement": "Given `#define SQ(x) x * x`, what does `SQ(2 + 3)` expand to?",
+      "options": ["25", "11", "10", "13"],
+      "explanation": "Macros perform text substitution: `2 + 3 * 2 + 3 = 2 + 6 + 3 = 11` due to operator precedence.",
+      "correct_answer": "11"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Struct vs Union Memory",
+      "statement": "How is the size of a `union` determined compared to a `struct`?",
+      "options": [
+        "Sum of all members plus padding",
+        "At least the size of its largest member (with alignment padding)",
+        "Always 4 bytes",
+        "Size of its first member only"
+      ],
+      "explanation": "In a `union`, all members share the same memory location, so its size is determined by the largest member.",
+      "correct_answer": "At least the size of its largest member (with alignment padding)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Dangling Pointer Definition",
+      "statement": "What causes a dangling pointer in C?",
+      "options": [
+        "Initializing a pointer to `NULL`",
+        "Using a pointer after the memory it points to has been freed or gone out of scope",
+        "Declaring a `const` pointer",
+        "Casting `int *` to `void *`"
+      ],
+      "explanation": "A dangling pointer still holds an address whose underlying object was freed or destroyed.",
+      "correct_answer": "Using a pointer after the memory it points to has been freed or gone out of scope"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Const Pointer vs Pointer to Const",
+      "statement": "What does `const int *p` mean in C?",
+      "options": [
+        "`p` cannot be reassigned, but `*p` can be modified",
+        "`*p` cannot be modified through `p`, but `p` can point to another `int`",
+        "Both `p` and `*p` are immutable",
+        "Syntax error in C"
+      ],
+      "explanation": "`const int *p` is a pointer to a constant `int`: the pointed value is read-only via `p`, while `p` itself can change.",
+      "correct_answer": "`*p` cannot be modified through `p`, but `p` can point to another `int`"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Bitwise Swap Without Temp",
+      "statement": "Which sequence swaps two distinct variables `a` and `b` in-place using XOR?",
+      "options": [
+        "`a ^= b; b ^= a; a ^= b;`",
+        "`a &= b; b &= a; a &= b;`",
+        "`a |= b; b |= a; a |= b;`",
+        "`a = a ^ b; b = a ^ b;`"
+      ],
+      "explanation": "Three consecutive XOR assignments (`a ^= b; b ^= a; a ^= b;`) swap `a` and `b` without a temporary variable.",
+      "correct_answer": "`a ^= b; b ^= a; a ^= b;`"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Strlen vs Sizeof Array",
+      "statement": "For `char s[20] = \"cat\";`, what are `strlen(s)` and `sizeof(s)` respectively?",
+      "options": ["3 and 4", "4 and 20", "3 and 20", "20 and 20"],
+      "explanation": "`strlen(s)` counts characters up to `'\\0'` (3), while `sizeof(s)` returns the total allocated array size (20).",
+      "correct_answer": "3 and 20"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Function Pointer Syntax",
+      "statement": "Which declaration represents a pointer `fp` to a function taking `(int, int)` and returning `int`?",
+      "options": [
+        "`int *fp(int, int);`",
+        "`int (*fp)(int, int);`",
+        "`int (fp*)(int, int);`",
+        "`(*int) fp(int, int);`"
+      ],
+      "explanation": "Parentheses around `*fp` bind `*` to `fp` first: `int (*fp)(int, int);`.",
+      "correct_answer": "`int (*fp)(int, int);`"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Volatile Keyword Purpose",
+      "statement": "Why is the `volatile` qualifier used in embedded C programming?",
+      "options": [
+        "To store variables in CPU registers for speed",
+        "To prevent the compiler from optimizing away reads/writes to memory that can change externally",
+        "To make a variable thread-safe with automatic mutexes",
+        "To allocate memory on the heap"
+      ],
+      "explanation": "`volatile` tells the compiler the value may change outside normal program flow (e.g., hardware registers or ISRs), forcing actual memory access.",
+      "correct_answer": "To prevent the compiler from optimizing away reads/writes to memory that can change externally"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Undefined Behavior Signed Overflow",
+      "statement": "According to the C standard, what happens on signed integer overflow?",
+      "options": [
+        "Guaranteed two's complement wraparound",
+        "Saturation at `INT_MAX`",
+        "Undefined behavior",
+        "Raises a `SIGFPE` exception"
+      ],
+      "explanation": "Signed integer overflow is Undefined Behavior in C (unlike unsigned integer arithmetic, which wraps modulo 2^N).",
+      "correct_answer": "Undefined behavior"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Restrict Pointer Guarantee",
+      "statement": "What does the C99 `restrict` keyword on a pointer parameter promise the compiler?",
+      "options": [
+        "The pointer is `NULL`-checked at runtime",
+        "The pointed-to memory is not aliased by any other pointer in that scope",
+        "The pointer cannot be incremented",
+        "The memory is read-only"
+      ],
+      "explanation": "`restrict` promises no aliasing, allowing the compiler to perform aggressive optimizations like vectorization.",
+      "correct_answer": "The pointed-to memory is not aliased by any other pointer in that scope"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Double Free Vulnerability",
+      "statement": "What is the consequence of calling `free(p)` twice on the same non-NULL pointer without reassigning `p`?",
+      "options": [
+        "The second `free` is safely ignored",
+        "Undefined behavior and potential heap corruption",
+        "Memory is zeroed out",
+        "Compile-time error"
+      ],
+      "explanation": "Double-freeing a pointer corrupts allocator metadata and causes undefined behavior (often crashing or creating a security vulnerability).",
+      "correct_answer": "Undefined behavior and potential heap corruption"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Struct Padding Alignment",
+      "statement": "Given `struct S { char a; int b; char c; };` where `int` is 4-byte aligned and `char` is 1 byte, what is `sizeof(struct S)`?",
+      "options": ["6", "8", "12", "9"],
+      "explanation": "Layout: `a` (1) + 3 padding + `b` (4) + `c` (1) + 3 trailing padding = 12 bytes.",
+      "correct_answer": "12"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Sequence Point Undefined Expression",
+      "statement": "Why is `i = i++ + 1;` invalid in C?",
+      "options": [
+        "Postfix `++` cannot be used in assignments",
+        "It modifies `i` twice without an intervening sequence point (undefined behavior)",
+        "It causes integer overflow",
+        "It only works in C++"
+      ],
+      "explanation": "Modifying a scalar object more than once between sequence points (unsequenced side effects) is undefined behavior in C.",
+      "correct_answer": "It modifies `i` twice without an intervening sequence point (undefined behavior)"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Realloc Failure Memory Leak",
+      "statement": "Why is `p = realloc(p, new_size);` considered risky?",
+      "options": [
+        "`realloc` always moves memory to a new address",
+        "If `realloc` fails and returns `NULL`, overwriting `p` leaks the original memory block",
+        "`realloc` does not preserve existing data",
+        "`realloc` frees `p` even on failure"
+      ],
+      "explanation": "On failure, `realloc` returns `NULL` without freeing the original block; assigning directly to `p` loses the only pointer to it.",
+      "correct_answer": "If `realloc` fails and returns `NULL`, overwriting `p` leaks the original memory block"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Endianness Byte Order",
+      "statement": "On a little-endian machine, how is the 32-bit integer `0x12345678` stored in memory from lowest to highest address?",
+      "options": [
+        "`12 34 56 78`",
+        "`78 56 34 12`",
+        "`34 12 78 56`",
+        "`87 65 43 21`"
+      ],
+      "explanation": "Little-endian stores the least significant byte (`0x78`) at the lowest memory address.",
+      "correct_answer": "`78 56 34 12`"
+    }
+  ]
+}

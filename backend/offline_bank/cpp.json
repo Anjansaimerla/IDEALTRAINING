@@ -1,0 +1,293 @@
+{
+  "section": "Subject",
+  "subject": "C++",
+  "questions": [
+    {
+      "difficulty": "Easy",
+      "title": "Reference vs Pointer Initialization",
+      "statement": "Which statement is true about C++ references compared to pointers?",
+      "options": [
+        "A reference can be NULL",
+        "A reference must be initialized when declared and cannot be rebound to another object",
+        "A reference supports pointer arithmetic",
+        "A reference always occupies 16 bytes"
+      ],
+      "explanation": "In C++, references are non-null aliases that must be initialized at declaration and cannot be reseated.",
+      "correct_answer": "A reference must be initialized when declared and cannot be rebound to another object"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Vector Push Back Complexity",
+      "statement": "What is the amortized time complexity of `std::vector::push_back` in C++?",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+      "explanation": "`std::vector` grows capacity geometrically (typically 1.5x or 2x), giving O(1) amortized insertion at the end.",
+      "correct_answer": "O(1)"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Function Overloading Resolution",
+      "statement": "On what basis does C++ resolve overloaded functions at compile time?",
+      "options": [
+        "Return type only",
+        "Number and types of parameters",
+        "Variable names of arguments",
+        "Order of declaration in the file"
+      ],
+      "explanation": "C++ function overloading depends on parameter count, types, and const/ref qualifiers—never solely on return type.",
+      "correct_answer": "Number and types of parameters"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Const Member Function",
+      "statement": "What does `int getX() const;` guarantee in a C++ class?",
+      "options": [
+        "It returns a constant copy",
+        "It cannot modify non-mutable member variables of the object",
+        "It can only be called once",
+        "It is evaluated at compile time"
+      ],
+      "explanation": "A `const` member function receives a `const Class* this` pointer, preventing modification of non-`mutable` members.",
+      "correct_answer": "It cannot modify non-mutable member variables of the object"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Constructor Destructor Order",
+      "statement": "When a derived class object is destroyed in C++, in what order do destructors run?",
+      "options": [
+        "Base destructor first, then Derived destructor",
+        "Derived destructor first, then Base destructor",
+        "Only Derived destructor runs",
+        "Order is unspecified"
+      ],
+      "explanation": "Destruction happens in reverse order of construction: Derived's destructor runs first, followed by Base's destructor.",
+      "correct_answer": "Derived destructor first, then Base destructor"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Auto Type Deduction",
+      "statement": "In C++11+, what type does `auto x = 3.5;` deduce for `x`?",
+      "options": ["`int`", "`float`", "`double`", "`long double`"],
+      "explanation": "Floating-point literals without a suffix like `3.5` have type `double`, so `auto` deduces `double`.",
+      "correct_answer": "`double`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Namespace Scope Resolution",
+      "statement": "Which operator is used in C++ to access a member inside a namespace or class scope?",
+      "options": ["`->`", "`::`", "`.`", "`&`"],
+      "explanation": "The scope resolution operator `::` accesses identifiers in namespaces (e.g., `std::cout`) or static class members.",
+      "correct_answer": "`::`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Range Based For Loop",
+      "statement": "To modify elements of `std::vector<int> v` in a range-based for loop without copying, how should the loop variable be declared?",
+      "options": ["`for (int x : v)`", "`for (const int& x : v)`", "`for (int& x : v)`", "`for (auto* x : v)`"],
+      "explanation": "`int& x` binds a non-const reference to each element, allowing in-place modification without copying.",
+      "correct_answer": "`for (int& x : v)`"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Virtual Destructor Importance",
+      "statement": "Why should a polymorphic base class in C++ declare a `virtual` destructor?",
+      "options": [
+        "To prevent the class from being inherited",
+        "To ensure deleting a derived object through a base pointer invokes the derived destructor",
+        "To make the class smaller in memory",
+        "To allow multiple constructors"
+      ],
+      "explanation": "Without a virtual destructor, `delete basePtr` invokes only the base destructor, causing undefined behavior and resource leaks.",
+      "correct_answer": "To ensure deleting a derived object through a base pointer invokes the derived destructor"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Unique Ptr Ownership",
+      "statement": "Which operation is valid on `std::unique_ptr<int> p1`?",
+      "options": [
+        "`std::unique_ptr<int> p2 = p1;`",
+        "`std::unique_ptr<int> p2 = std::move(p1);`",
+        "Sharing ownership with 3 other `unique_ptr` instances",
+        "Implicit conversion to `int*`"
+      ],
+      "explanation": "`std::unique_ptr` enforces exclusive ownership; it cannot be copied, only moved using `std::move`.",
+      "correct_answer": "`std::unique_ptr<int> p2 = std::move(p1);`"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "RAII Resource Management",
+      "statement": "What does the C++ idiom RAII (Resource Acquisition Is Initialization) tie resource lifetime to?",
+      "options": [
+        "Garbage collection cycles",
+        "Object lifetime (acquired in constructor, released in destructor)",
+        "Manual `free()` calls at program exit",
+        "Thread priority"
+      ],
+      "explanation": "RAII binds resources (memory, locks, file handles) to stack/object lifetimes so destructors automatically release them on scope exit.",
+      "correct_answer": "Object lifetime (acquired in constructor, released in destructor)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Map vs Unordered Map",
+      "statement": "What is the average lookup complexity of `std::map` vs `std::unordered_map`?",
+      "options": [
+        "O(1) vs O(log n)",
+        "O(log n) vs O(1)",
+        "O(n) vs O(log n)",
+        "Both are O(1)"
+      ],
+      "explanation": "`std::map` is a balanced BST (Red-Black tree) with O(log n) lookup; `std::unordered_map` is a hash table with O(1) average lookup.",
+      "correct_answer": "O(log n) vs O(1)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Override Keyword Benefit",
+      "statement": "What does adding `override` to a derived class virtual method do in C++11+?",
+      "options": [
+        "Forces dynamic dispatch to be disabled",
+        "Causes a compile-time error if the signature does not match a virtual method in the base class",
+        "Makes the method private",
+        "Automatically calls the base method first"
+      ],
+      "explanation": "`override` lets the compiler verify that the function actually overrides a base class virtual function.",
+      "correct_answer": "Causes a compile-time error if the signature does not match a virtual method in the base class"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Lvalue vs Rvalue Reference",
+      "statement": "What does `T&&` denote in a non-template function parameter `void f(std::string&& s)`?",
+      "options": [
+        "Pointer to pointer",
+        "An rvalue reference, binding to temporaries or moved objects",
+        "A constant reference",
+        "A universal/forwarding reference"
+      ],
+      "explanation": "In a concrete type `std::string&&`, `&&` declares an rvalue reference used for move semantics.",
+      "correct_answer": "An rvalue reference, binding to temporaries or moved objects"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Lambda Capture by Reference",
+      "statement": "In `[&x]() { x += 1; }`, how is `x` captured?",
+      "options": ["By value (copy)", "By reference", "By move", "Static global"],
+      "explanation": "`[&x]` captures `x` by reference, so mutations inside the lambda affect the outer `x`.",
+      "correct_answer": "By reference"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Vector Iterator Invalidation",
+      "statement": "When does `std::vector::push_back` invalidate all existing iterators and references to its elements?",
+      "options": [
+        "Never",
+        "When `size()` exceeds `capacity()` and reallocation occurs",
+        "Only when the vector is empty",
+        "Every time `push_back` is called"
+      ],
+      "explanation": "If `push_back` triggers capacity reallocation to a new buffer, all iterators, pointers, and references are invalidated.",
+      "correct_answer": "When `size()` exceeds `capacity()` and reallocation occurs"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Shared Ptr Control Block Cycle",
+      "statement": "How do you break a circular reference between two objects holding `std::shared_ptr` to each other?",
+      "options": [
+        "Use `std::unique_ptr` on both sides",
+        "Replace one direction with `std::weak_ptr`",
+        "Call `delete` manually on `.get()`",
+        "Use `std::move` in the destructor"
+      ],
+      "explanation": "`std::weak_ptr` observes the object without incrementing the strong reference count, preventing reference cycles and memory leaks.",
+      "correct_answer": "Replace one direction with `std::weak_ptr`"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Rule of Five C++11",
+      "statement": "In modern C++, if a class manually manages a raw resource and defines a custom destructor, which special member functions should it generally define or default/delete?",
+      "options": [
+        "Only default constructor",
+        "Destructor, copy constructor, copy assignment, move constructor, move assignment",
+        "Only `operator==` and `operator<`",
+        "Only copy constructor"
+      ],
+      "explanation": "The Rule of Five covers destructor, copy ctor, copy assignment, move ctor, and move assignment to manage ownership safely.",
+      "correct_answer": "Destructor, copy constructor, copy assignment, move constructor, move assignment"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Pure Virtual and Abstract Class",
+      "statement": "What happens if a derived class does not implement a pure virtual function (`= 0`) from its base class?",
+      "options": [
+        "It uses a default no-op implementation",
+        "The derived class also becomes abstract and cannot be instantiated",
+        "It throws `std::bad_function_call` at runtime",
+        "Linker automatically removes the method"
+      ],
+      "explanation": "Any class with at least one unimplemented pure virtual function remains abstract and cannot be instantiated directly.",
+      "correct_answer": "The derived class also becomes abstract and cannot be instantiated"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Diamond Problem Virtual Inheritance",
+      "statement": "How does C++ resolve duplicate base subobjects in diamond multiple inheritance?",
+      "options": [
+        "Using `static` inheritance",
+        "Using `virtual` inheritance (`class B : virtual public A`)",
+        "Using `friend` classes",
+        "Using `inline` namespaces"
+      ],
+      "explanation": "Virtual inheritance ensures only a single shared instance of the common base class `A` exists in the most-derived object.",
+      "correct_answer": "Using `virtual` inheritance (`class B : virtual public A`)"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Constexpr Compile Time Evaluation",
+      "statement": "What does `constexpr` on a function allow in C++?",
+      "options": [
+        "It can only be called at runtime",
+        "It can be evaluated at compile time when given constant-expression arguments",
+        "It disables type checking",
+        "It makes the function thread-local"
+      ],
+      "explanation": "`constexpr` functions can execute at compile time in constant expressions, or at runtime when arguments aren't compile-time constants.",
+      "correct_answer": "It can be evaluated at compile time when given constant-expression arguments"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Perfect Forwarding std forward",
+      "statement": "In a template `template<typename T> void wrapper(T&& arg)`, why is `std::forward<T>(arg)` used instead of `std::move(arg)`?",
+      "options": [
+        "`std::forward` is faster at runtime",
+        "`std::forward` preserves the original value category (lvalue stays lvalue, rvalue stays rvalue)",
+        "`std::move` only works on integers",
+        "`std::forward` copies the object"
+      ],
+      "explanation": "Universal/forwarding references (`T&&`) bind to both lvalues and rvalues; `std::forward<T>` conditionally casts only if `T` was an rvalue.",
+      "correct_answer": "`std::forward` preserves the original value category (lvalue stays lvalue, rvalue stays rvalue)"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Emplace Back vs Push Back",
+      "statement": "Why can `vec.emplace_back(a, b)` be more efficient than `vec.push_back(Obj(a, b))`?",
+      "options": [
+        "`emplace_back` skips bounds checking",
+        "`emplace_back` constructs the object in-place inside the vector's buffer, avoiding a temporary move/copy",
+        "`emplace_back` allocates on the stack",
+        "`push_back` sorts the vector"
+      ],
+      "explanation": "`emplace_back` forwards constructor arguments directly to placement-new inside the container's storage.",
+      "correct_answer": "`emplace_back` constructs the object in-place inside the vector's buffer, avoiding a temporary move/copy"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Object Slicing in C++",
+      "statement": "When does object slicing occur in C++?",
+      "options": [
+        "When passing a derived object by reference to a base parameter",
+        "When assigning or passing a derived object by value to a base type, stripping derived members",
+        "When using `dynamic_cast` on a pointer",
+        "When allocating an array with `new[]`"
+      ],
+      "explanation": "Copying a Derived object by value into a Base object slices off the Derived-specific data and vptr.",
+      "correct_answer": "When assigning or passing a derived object by value to a base type, stripping derived members"
+    }
+  ]
+}

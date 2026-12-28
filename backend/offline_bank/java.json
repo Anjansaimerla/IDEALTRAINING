@@ -1,0 +1,293 @@
+{
+  "section": "Subject",
+  "subject": "Java",
+  "questions": [
+    {
+      "difficulty": "Easy",
+      "title": "String Pool Equality",
+      "statement": "Given `String a = \"hello\"; String b = new String(\"hello\");`, what do `a == b` and `a.equals(b)` return?",
+      "options": [
+        "`true` and `true`",
+        "`false` and `true`",
+        "`true` and `false`",
+        "`false` and `false`"
+      ],
+      "explanation": "`==` compares object references (`new String` creates a separate heap object), while `.equals()` compares character contents.",
+      "correct_answer": "`false` and `true`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Final Keyword on Class",
+      "statement": "What happens if a Java class is declared `final`?",
+      "options": [
+        "Its fields are all `static`",
+        "It cannot be subclassed (inherited)",
+        "It cannot have a constructor",
+        "It is garbage collected immediately"
+      ],
+      "explanation": "Marking a class `final` prevents any other class from extending it (e.g., `java.lang.String`).",
+      "correct_answer": "It cannot be subclassed (inherited)"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "JVM vs JRE vs JDK",
+      "statement": "Which component includes the `javac` compiler and development tools in addition to the runtime?",
+      "options": ["JVM", "JRE", "JDK", "JIT"],
+      "explanation": "The JDK (Java Development Kit) contains the JRE (JVM + libraries) plus development tools like `javac`.",
+      "correct_answer": "JDK"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "ArrayList vs LinkedList Access",
+      "statement": "Which Java List implementation provides O(1) random access by index `get(i)`?",
+      "options": ["`LinkedList`", "`ArrayList`", "`Stack` (only top)", "`PriorityQueue`"],
+      "explanation": "`ArrayList` is backed by a contiguous array, enabling O(1) index-based lookup.",
+      "correct_answer": "`ArrayList`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Interface Default Methods",
+      "statement": "Since Java 8, can an `interface` contain method implementations?",
+      "options": [
+        "No, never",
+        "Yes, using `default` or `static` methods",
+        "Only `private` constructors",
+        "Only if it extends `Object`"
+      ],
+      "explanation": "Java 8 introduced `default` and `static` methods in interfaces (and Java 9 added `private` helper methods).",
+      "correct_answer": "Yes, using `default` or `static` methods"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Checked vs Unchecked Exceptions",
+      "statement": "Which of the following is an unchecked exception in Java?",
+      "options": ["`IOException`", "`SQLException`", "`NullPointerException`", "`ClassNotFoundException`"],
+      "explanation": "`NullPointerException` extends `RuntimeException`, which is unchecked; the others are checked exceptions.",
+      "correct_answer": "`NullPointerException`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "StringBuilder vs String",
+      "statement": "Why is `StringBuilder` preferred over `String` concatenation inside a large loop?",
+      "options": [
+        "`StringBuilder` is immutable",
+        "`String` is immutable, so repeated `+` creates many temporary objects, whereas `StringBuilder` mutates an internal buffer",
+        "`StringBuilder` is automatically synchronized",
+        "`String` cannot hold more than 256 characters"
+      ],
+      "explanation": "Repeated `String` concatenation in a loop is O(n^2) in allocations, while `StringBuilder` appends in amortized O(1).",
+      "correct_answer": "`String` is immutable, so repeated `+` creates many temporary objects, whereas `StringBuilder` mutates an internal buffer"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Static Method Override Rule",
+      "statement": "Can a `static` method in a Java parent class be overridden using runtime polymorphism in a subclass?",
+      "options": [
+        "Yes, with `@Override`",
+        "No, static methods are resolved at compile time (method hiding, not overriding)",
+        "Only if declared `protected`",
+        "Only in interfaces"
+      ],
+      "explanation": "Static methods belong to the class, not instances; redefining one in a subclass hides the parent method rather than overriding it.",
+      "correct_answer": "No, static methods are resolved at compile time (method hiding, not overriding)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "HashMap Equals and HashCode",
+      "statement": "In Java, if `a.equals(b)` is `true` for two keys in a `HashMap`, what MUST be true about their `hashCode()`?",
+      "options": [
+        "`a.hashCode() != b.hashCode()`",
+        "`a.hashCode() == b.hashCode()`",
+        "They must be identical references `a == b`",
+        "`hashCode()` is ignored by `HashMap`"
+      ],
+      "explanation": "The `hashCode`/`equals` contract requires equal objects to produce the same hash code so `HashMap` looks in the same bucket.",
+      "correct_answer": "`a.hashCode() == b.hashCode()`"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Java 8 Stream Terminal Operation",
+      "statement": "Which of the following is a terminal operation in the Java Stream API?",
+      "options": ["`filter()`", "`map()`", "`collect()`", "`sorted()`"],
+      "explanation": "`filter`, `map`, and `sorted` are lazy intermediate operations; `collect` is a terminal operation that triggers evaluation.",
+      "correct_answer": "`collect()`"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Synchronized Keyword Monitor",
+      "statement": "When a non-static method is marked `synchronized` in Java, what lock (monitor) does a thread acquire?",
+      "options": [
+        "The `Class` object lock",
+        "The `this` instance lock",
+        "A global JVM lock",
+        "No lock is acquired"
+      ],
+      "explanation": "An instance `synchronized` method synchronizes on `this`; a `static synchronized` method synchronizes on `ClassName.class`.",
+      "correct_answer": "The `this` instance lock"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "ConcurrentHashMap vs Hashtable",
+      "statement": "Why does `ConcurrentHashMap` scale better under multithreaded reads/writes than `Hashtable`?",
+      "options": [
+        "It disables thread safety",
+        "It uses fine-grained bucket/bin-level locking and lock-free reads instead of locking the entire map",
+        "It stores all entries in an array list",
+        "It allows `null` keys"
+      ],
+      "explanation": "`ConcurrentHashMap` allows concurrent reads without locking and locks only individual bins/segments on writes.",
+      "correct_answer": "It uses fine-grained bucket/bin-level locking and lock-free reads instead of locking the entire map"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Try With Resources",
+      "statement": "Which interface must a resource implement to be used in a Java `try-with-resources` block?",
+      "options": ["`Serializable`", "`AutoCloseable`", "`Cloneable`", "`Comparable`"],
+      "explanation": "Any class implementing `java.lang.AutoCloseable` (or `Closeable`) is automatically closed when exiting `try-with-resources`.",
+      "correct_answer": "`AutoCloseable`"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Pass by Value in Java",
+      "statement": "How are object references passed to methods in Java?",
+      "options": [
+        "By reference (calling `obj = new Foo()` inside the method reassigns the caller's variable)",
+        "By value of the reference (you can mutate the object's fields, but reassigning the parameter doesn't affect the caller)",
+        "Deep-copied automatically",
+        "Only primitives are passed by value"
+      ],
+      "explanation": "Java is strictly pass-by-value: for objects, the reference value is copied into the parameter.",
+      "correct_answer": "By value of the reference (you can mutate the object's fields, but reassigning the parameter doesn't affect the caller)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Comparable vs Comparator",
+      "statement": "What is the key difference between `Comparable` and `Comparator` in Java?",
+      "options": [
+        "`Comparable` defines natural ordering inside the class (`compareTo`); `Comparator` defines external/custom ordering (`compare`)",
+        "`Comparator` can only sort integers",
+        "`Comparable` is in `java.util`",
+        "They are identical"
+      ],
+      "explanation": "`Comparable` is implemented by the class itself for default sorting; `Comparator` allows multiple external sorting strategies.",
+      "correct_answer": "`Comparable` defines natural ordering inside the class (`compareTo`); `Comparator` defines external/custom ordering (`compare`)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Optional Null Safety",
+      "statement": "What is the difference between `Optional.orElse(x)` and `Optional.orElseGet(() -> x)`?",
+      "options": [
+        "`orElse` always evaluates `x` eagerly even if the `Optional` is present; `orElseGet` invokes the supplier lazily only when empty",
+        "`orElseGet` throws an exception when empty",
+        "`orElse` only works with `String`",
+        "No difference"
+      ],
+      "explanation": "`orElse(compute())` executes `compute()` unconditionally; `orElseGet(this::compute)` only runs it if the Optional is empty.",
+      "correct_answer": "`orElse` always evaluates `x` eagerly even if the `Optional` is present; `orElseGet` invokes the supplier lazily only when empty"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Java Memory Model Volatile",
+      "statement": "What does the `volatile` keyword guarantee in Java's Memory Model (JMM)?",
+      "options": [
+        "Atomicity for compound operations like `count++`",
+        "Visibility of writes across threads and prevention of instruction reordering around the volatile access",
+        "Mutual exclusion like `synchronized`",
+        "Persistence to disk"
+      ],
+      "explanation": "`volatile` ensures happens-before visibility across threads, but does NOT make compound read-modify-write operations like `count++` atomic.",
+      "correct_answer": "Visibility of writes across threads and prevention of instruction reordering around the volatile access"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "HashMap Treeification Java 8",
+      "statement": "In Java 8+, what happens to a `HashMap` bucket when collisions exceed `TREEIFY_THRESHOLD` (8) and table capacity is at least 64?",
+      "options": [
+        "It throws `StackOverflowError`",
+        "The bucket's linked list is converted into a balanced Red-Black tree for O(log n) worst-case lookup",
+        "The `HashMap` stops accepting keys",
+        "It switches to open addressing"
+      ],
+      "explanation": "Java 8 converts heavily collided buckets from linked lists (O(n)) to Red-Black trees (O(log n)) to mitigate hash-collision DoS.",
+      "correct_answer": "The bucket's linked list is converted into a balanced Red-Black tree for O(log n) worst-case lookup"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Generics Type Erasure",
+      "statement": "Why is `new T()` or `instanceof List<String>` illegal in Java generics?",
+      "options": [
+        "Java generics are implemented via type erasure, so generic type arguments are removed at compile time",
+        "The JVM does not support `List`",
+        "`instanceof` only works on primitives",
+        "Generics are only for interfaces"
+      ],
+      "explanation": "Due to type erasure, `List<String>` and `List<Integer>` both become raw `List` in bytecode at runtime.",
+      "correct_answer": "Java generics are implemented via type erasure, so generic type arguments are removed at compile time"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "CompletableFuture Async Chaining",
+      "statement": "In `CompletableFuture`, what is the difference between `thenApply` and `thenCompose`?",
+      "options": [
+        "`thenApply` transforms a value synchronously (like `map`); `thenCompose` flattens a function returning another `CompletableFuture` (like `flatMap`)",
+        "`thenCompose` blocks the main thread",
+        "`thenApply` only handles exceptions",
+        "They are aliases"
+      ],
+      "explanation": "`thenApply` maps `T -> U`, whereas `thenCompose` chains `T -> CompletableFuture<U>` without nested `CompletableFuture<CompletableFuture<U>>`.",
+      "correct_answer": "`thenApply` transforms a value synchronously (like `map`); `thenCompose` flattens a function returning another `CompletableFuture` (like `flatMap`)"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Double Checked Locking Singleton",
+      "statement": "Why must the `instance` field be declared `volatile` in a double-checked locking Singleton in Java?",
+      "options": [
+        "To make `getInstance()` faster than a local variable",
+        "To prevent another thread from observing a partially constructed object due to instruction reordering",
+        "To allow serialization",
+        "Because `synchronized` requires `volatile`"
+      ],
+      "explanation": "Without `volatile`, the JVM can reorder memory writes so `instance` becomes non-null before the constructor finishes.",
+      "correct_answer": "To prevent another thread from observing a partially constructed object due to instruction reordering"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Fail Fast vs Fail Safe Iterators",
+      "statement": "What does a fail-fast iterator (like `ArrayList`'s iterator) do if the collection is structurally modified during iteration?",
+      "options": [
+        "Silently skips the modified element",
+        "Throws `ConcurrentModificationException`",
+        "Creates a snapshot copy",
+        "Restarts iteration from index 0"
+      ],
+      "explanation": "Fail-fast iterators track `modCount` and immediately throw `ConcurrentModificationException` if modified outside the iterator.",
+      "correct_answer": "Throws `ConcurrentModificationException`"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Deadlock Coffman Conditions",
+      "statement": "Which strategy breaks the Circular Wait condition to prevent deadlocks when acquiring multiple locks in Java?",
+      "options": [
+        "Using `Thread.sleep()` randomly",
+        "Always acquiring locks in a consistent global order",
+        "Making all methods `static`",
+        "Increasing the thread pool size"
+      ],
+      "explanation": "Enforcing a strict global lock-acquisition order makes a circular dependency cycle impossible.",
+      "correct_answer": "Always acquiring locks in a consistent global order"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "ClassLoader Delegation Model",
+      "statement": "Under Java's parent-delegation model, when a custom ClassLoader is asked to load `java.lang.String`, which ClassLoader loads it?",
+      "options": [
+        "The custom ClassLoader itself",
+        "The Bootstrap ClassLoader",
+        "The Application ClassLoader",
+        "It throws `SecurityException`"
+      ],
+      "explanation": "Requests delegate up to the parent first, reaching the Bootstrap ClassLoader, which loads core `java.*` classes.",
+      "correct_answer": "The Bootstrap ClassLoader"
+    }
+  ]
+}

@@ -52,10 +52,12 @@ def seed_all_categories(
     db: Session,
     target_per_category: int = 30,
     rounds: tuple[int, ...] = (1, 2, 3),
+    offline_only: bool = False,
 ) -> dict[str, Any]:
     """
     Idempotently top up PostgreSQL Question cache across all 8 approved categories
-    up to `target_per_category` per round using the 3-tier LLM failover chain.
+    up to `target_per_category` per round using the subject-wise offline seed first,
+    then the 3-tier LLM failover chain (unless offline_only=True).
     """
     summary: list[dict[str, Any]] = []
     for category in ALL_CURRICULUM_CATEGORIES:
@@ -79,6 +81,8 @@ def seed_all_categories(
                 subject=category,
                 round_number=r,
                 needed_count=target_per_category,
+                mode="cache",
+                offline_only=offline_only,
             )
             summary.append(
                 {
@@ -120,13 +124,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Pre-seed IDEAL TRAINING PostgreSQL question cache.")
     parser.add_argument("--target", type=int, default=30, help="Target questions per category per round")
     parser.add_argument("--round", type=int, choices=[1, 2, 3], default=None, help="Seed only a specific round")
+    parser.add_argument("--offline-only", action="store_true", help="Seed purely from subject-wise offline JSON banks without calling LLMs")
     args = parser.parse_args()
 
     init_db()
     db = SessionLocal()
     try:
         rounds = (args.round,) if args.round else (1, 2, 3)
-        seed_all_categories(db, target_per_category=args.target, rounds=rounds)
+        seed_all_categories(db, target_per_category=args.target, rounds=rounds, offline_only=args.offline_only)
     finally:
         db.close()
 

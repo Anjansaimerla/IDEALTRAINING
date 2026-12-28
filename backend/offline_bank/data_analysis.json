@@ -1,0 +1,283 @@
+{
+  "section": "Subject",
+  "subject": "Data Analysis",
+  "questions": [
+    {
+      "difficulty": "Easy",
+      "title": "SQL WHERE vs HAVING",
+      "statement": "What is the primary difference between `WHERE` and `HAVING` in SQL?",
+      "options": [
+        "`WHERE` filters groups after `GROUP BY`; `HAVING` filters rows before `GROUP BY`",
+        "`WHERE` filters individual rows before `GROUP BY`; `HAVING` filters grouped rows after `GROUP BY`",
+        "They are completely interchangeable",
+        "`HAVING` can only be used with `ORDER BY`"
+      ],
+      "explanation": "`WHERE` filters raw rows prior to aggregation; `HAVING` filters aggregated groups created by `GROUP BY`.",
+      "correct_answer": "`WHERE` filters individual rows before `GROUP BY`; `HAVING` filters grouped rows after `GROUP BY`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Mean vs Median Outliers",
+      "statement": "Which measure of central tendency is more robust to extreme outliers in a skewed salary dataset?",
+      "options": ["Mean", "Median", "Range", "Variance"],
+      "explanation": "The median depends only on the middle rank(s) and is unaffected by extreme values, unlike the arithmetic mean.",
+      "correct_answer": "Median"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Pandas Dropna Behavior",
+      "statement": "In pandas, what does `df.dropna()` do by default?",
+      "options": [
+        "Replaces `NaN` with 0",
+        "Drops any row containing at least one `NaN` value",
+        "Drops columns with any `NaN` value",
+        "Interpolates missing values"
+      ],
+      "explanation": "By default (`axis=0, how='any'`), `df.dropna()` removes rows that contain any missing (`NaN`) value.",
+      "correct_answer": "Drops any row containing at least one `NaN` value"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "SQL INNER JOIN vs LEFT JOIN",
+      "statement": "What does `A LEFT JOIN B` return that `A INNER JOIN B` might omit?",
+      "options": [
+        "Rows from `B` with no match in `A`",
+        "All rows from `A` even when there is no matching row in `B` (with `NULL`s for `B` columns)",
+        "Only duplicate rows",
+        "Cartesian product of `A` and `B`"
+      ],
+      "explanation": "`LEFT JOIN` preserves all rows from the left table (`A`), filling unmatched right-table columns with `NULL`.",
+      "correct_answer": "All rows from `A` even when there is no matching row in `B` (with `NULL`s for `B` columns)"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "NumPy Vectorized Broadcasting",
+      "statement": "Given `a = np.array([1, 2, 3])`, what is `a * 2` in NumPy?",
+      "options": ["`[1, 2, 3, 1, 2, 3]`", "`[2, 4, 6]`", "`[3, 4, 5]`", "TypeError"],
+      "explanation": "NumPy arrays perform element-wise arithmetic via broadcasting, multiplying each element by 2.",
+      "correct_answer": "`[2, 4, 6]`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Correlation Coefficient Range",
+      "statement": "What is the valid range of Pearson's correlation coefficient `r`?",
+      "options": ["0 to 1", "-1 to 1", "-infinity to +infinity", "0 to 100"],
+      "explanation": "Pearson's `r` always lies between -1 (perfect negative linear relationship) and +1 (perfect positive linear relationship).",
+      "correct_answer": "-1 to 1"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "SQL COUNT Star vs Column",
+      "statement": "How does `COUNT(*)` differ from `COUNT(col)` in SQL?",
+      "options": [
+        "`COUNT(*)` ignores `NULL`s in all columns",
+        "`COUNT(*)` counts all rows including `NULL`s; `COUNT(col)` counts only non-`NULL` values in `col`",
+        "`COUNT(col)` counts distinct values automatically",
+        "They always return the same number"
+      ],
+      "explanation": "`COUNT(*)` counts every row in the group; `COUNT(col)` skips rows where `col` is `NULL`.",
+      "correct_answer": "`COUNT(*)` counts all rows including `NULL`s; `COUNT(col)` counts only non-`NULL` values in `col`"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Box Plot IQR Definition",
+      "statement": "What does the Interquartile Range (IQR) represent in a box plot?",
+      "options": ["Max - Min", "Q3 - Q1 (middle 50% spread)", "Mean - Median", "2 * Standard Deviation"],
+      "explanation": "IQR = Q3 - Q1, measuring the spread of the middle 50% of the data.",
+      "correct_answer": "Q3 - Q1 (middle 50% spread)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "SQL Window RANK vs DENSE_RANK",
+      "statement": "For scores `[100, 100, 90]`, what do `RANK()` and `DENSE_RANK()` assign to `90`?",
+      "options": ["2 and 2", "3 and 2", "3 and 3", "2 and 3"],
+      "explanation": "`RANK()` leaves gaps after ties (1, 1, 3), whereas `DENSE_RANK()` has no gaps (1, 1, 2).",
+      "correct_answer": "3 and 2"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Pandas Loc vs Iloc",
+      "statement": "What is the difference between `df.loc` and `df.iloc` in pandas?",
+      "options": [
+        "`loc` is label-based (inclusive end slice); `iloc` is integer-position-based (exclusive end slice)",
+        "`loc` only selects columns; `iloc` only selects rows",
+        "`iloc` modifies in-place; `loc` returns a copy",
+        "They are identical"
+      ],
+      "explanation": "`loc` indexes by row/column labels with inclusive slicing, while `iloc` indexes by 0-based integer positions with Python-style exclusive end.",
+      "correct_answer": "`loc` is label-based (inclusive end slice); `iloc` is integer-position-based (exclusive end slice)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "SQL Execution Order",
+      "statement": "In what logical order does SQL evaluate `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`?",
+      "options": [
+        "SELECT -> FROM -> WHERE -> GROUP BY -> HAVING -> ORDER BY",
+        "FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY",
+        "FROM -> SELECT -> WHERE -> ORDER BY -> GROUP BY -> HAVING",
+        "WHERE -> FROM -> SELECT -> GROUP BY -> HAVING -> ORDER BY"
+      ],
+      "explanation": "SQL logically resolves `FROM` joins first, then `WHERE`, `GROUP BY`, `HAVING`, `SELECT` projections, and finally `ORDER BY`.",
+      "correct_answer": "FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Standard Deviation vs Variance",
+      "statement": "If a dataset's variance is 25 (square meters), what is its standard deviation?",
+      "options": ["5 meters", "625 meters", "12.5 meters", "25 meters"],
+      "explanation": "Standard deviation is the square root of variance (sqrt(25) = 5), restoring the original units.",
+      "correct_answer": "5 meters"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Pandas Groupby Transform",
+      "statement": "Why would you use `df.groupby('dept')['salary'].transform('mean')` instead of `.mean()`?",
+      "options": [
+        "To drop rows with missing departments",
+        "To return a Series aligned with the original DataFrame's index length for row-wise comparison",
+        "To sort the DataFrame by salary",
+        "To convert `salary` to string"
+      ],
+      "explanation": "`transform` broadcasts the group aggregate back to each original row, making it easy to compute deviations from group means.",
+      "correct_answer": "To return a Series aligned with the original DataFrame's index length for row-wise comparison"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Precision vs Recall Tradeoff",
+      "statement": "In fraud detection where missing a fraudulent transaction is very costly, which metric should you prioritize?",
+      "options": ["Specificity", "Recall (Sensitivity)", "Accuracy only", "R-squared"],
+      "explanation": "High Recall minimizes False Negatives (missed fraud cases), which is critical when missing positives is expensive.",
+      "correct_answer": "Recall (Sensitivity)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Data Leakage in Scaling",
+      "statement": "Why should `StandardScaler().fit()` be called ONLY on the training set and not the full dataset before splitting?",
+      "options": [
+        "It runs faster on smaller data",
+        "Fitting on test data leaks test distribution statistics (mean/std) into training, inflating validation metrics",
+        "Test data cannot be scaled",
+        "`StandardScaler` only works on training data"
+      ],
+      "explanation": "Computing normalization parameters using test rows causes data leakage; the scaler must fit on train and only `.transform()` test.",
+      "correct_answer": "Fitting on test data leaks test distribution statistics (mean/std) into training, inflating validation metrics"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "SQL UNION vs UNION ALL",
+      "statement": "Why is `UNION ALL` generally faster than `UNION` in SQL?",
+      "options": [
+        "`UNION ALL` skips sorting/hashing to remove duplicate rows",
+        "`UNION ALL` only returns the first table",
+        "`UNION` cannot combine more than 2 queries",
+        "`UNION ALL` uses an index automatically"
+      ],
+      "explanation": "`UNION` deduplicates combined results, requiring a sort or hash distinct pass, whereas `UNION ALL` simply appends them.",
+      "correct_answer": "`UNION ALL` skips sorting/hashing to remove duplicate rows"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "SQL Window Running Total",
+      "statement": "Which SQL clause computes a cumulative running sum ordered by `dt` within each `user_id`?",
+      "options": [
+        "`SUM(amt) GROUP BY user_id`",
+        "`SUM(amt) OVER (PARTITION BY user_id ORDER BY dt ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`",
+        "`SUM(amt) HAVING dt <= CURRENT ROW`",
+        "`ROW_NUMBER() OVER (ORDER BY dt)`"
+      ],
+      "explanation": "Using `OVER (PARTITION BY user_id ORDER BY dt ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)` computes an exact row-by-row running sum.",
+      "correct_answer": "`SUM(amt) OVER (PARTITION BY user_id ORDER BY dt ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Simpson Paradox Interpretation",
+      "statement": "What is Simpson's Paradox in data analysis?",
+      "options": [
+        "When R^2 equals 1.0 on random noise",
+        "When a trend observed within separate subgroups reverses or disappears when the subgroups are combined",
+        "When mean equals median in a skewed distribution",
+        "When p-value is greater than 1"
+      ],
+      "explanation": "Simpson's Paradox occurs when a confounding variable causes aggregated data to show the opposite trend of stratified subgroups.",
+      "correct_answer": "When a trend observed within separate subgroups reverses or disappears when the subgroups are combined"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "P-Value Interpretation",
+      "statement": "In hypothesis testing with significance level `alpha = 0.05`, what does `p = 0.01` mean?",
+      "options": [
+        "There is a 1% probability that the null hypothesis is true",
+        "Assuming the null hypothesis is true, there is a 1% probability of observing data at least as extreme as the sample",
+        "The effect size is 99%",
+        "The experiment has 99% power"
+      ],
+      "explanation": "A p-value is P(data >= observed | H0 is true), NOT the probability that H0 is true.",
+      "correct_answer": "Assuming the null hypothesis is true, there is a 1% probability of observing data at least as extreme as the sample"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "SQL Second Highest Salary CTE",
+      "statement": "What happens if you use `LIMIT 1 OFFSET 1` to find the second highest salary when two employees tie for the highest salary?",
+      "options": [
+        "It always returns the true second highest distinct salary",
+        "It returns the tied highest salary instead of the second distinct value unless `DISTINCT` or `DENSE_RANK()` is used",
+        "It throws a syntax error",
+        "It returns `NULL`"
+      ],
+      "explanation": "Without `DISTINCT` or `DENSE_RANK() = 2`, `OFFSET 1` simply skips the first row and returns the duplicate top salary.",
+      "correct_answer": "It returns the tied highest salary instead of the second distinct value unless `DISTINCT` or `DENSE_RANK()` is used"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Bias Variance Tradeoff",
+      "statement": "A model achieves 99.5% training accuracy but only 62% validation accuracy. Which condition is this?",
+      "options": [
+        "High bias (underfitting)",
+        "High variance (overfitting)",
+        "Optimal generalization",
+        "Label encoding error"
+      ],
+      "explanation": "A large gap between high training performance and poor unseen validation performance indicates overfitting (high variance).",
+      "correct_answer": "High variance (overfitting)"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "NumPy View vs Copy Slicing",
+      "statement": "In NumPy, if `b = a[1:4]` (basic slice) and you set `b[0] = 99`, what happens to `a[1]`?",
+      "options": [
+        "`a[1]` is unchanged",
+        "`a[1]` also becomes 99 because basic slicing returns a view sharing memory",
+        "NumPy raises `ValueError: assignment destination is read-only`",
+        "`a` is resized"
+      ],
+      "explanation": "Basic NumPy slicing returns a memory view rather than a copy; fancy/boolean indexing returns a copy.",
+      "correct_answer": "`a[1]` also becomes 99 because basic slicing returns a view sharing memory"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "ROC AUC Imbalanced Data",
+      "statement": "Why can Precision-Recall AUC (PR-AUC) be more informative than ROC-AUC on heavily imbalanced binary datasets (e.g., 0.1% positives)?",
+      "options": [
+        "ROC-AUC ignores True Positives",
+        "ROC-AUC uses False Positive Rate (FP / (FP + TN)), which stays tiny when TN is huge, masking many false alarms",
+        "PR-AUC is always higher than ROC-AUC",
+        "ROC-AUC only works for regression"
+      ],
+      "explanation": "With massive True Negatives, FPR looks deceptively low; PR-AUC focuses on Precision and Recall of the rare positive class.",
+      "correct_answer": "ROC-AUC uses False Positive Rate (FP / (FP + TN)), which stays tiny when TN is huge, masking many false alarms"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "SQL COALESCE Null Handling",
+      "statement": "What does `COALESCE(discount, bonus, 0)` return in SQL?",
+      "options": [
+        "The sum of all three values",
+        "The first non-`NULL` argument from left to right",
+        "`NULL` if any argument is `NULL`",
+        "The maximum of the three values"
+      ],
+      "explanation": "`COALESCE` evaluates arguments in order and returns the first non-`NULL` value.",
+      "correct_answer": "The first non-`NULL` argument from left to right"
+    }
+  ]
+}

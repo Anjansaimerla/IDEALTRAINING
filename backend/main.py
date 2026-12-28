@@ -36,10 +36,12 @@ from backend.question_generator import (
     ALL_CURRICULUM_CATEGORIES,
     ALLOWED_TECHNICAL_SUBJECTS,
     ROUND_DIFFICULTY_MAP,
+    GenerationMode,
     _statement_hash,
     ensure_cbt_sections,
     ensure_questions_for_section,
     normalize_technical_subject,
+    save_questions_to_subject_bank,
 )
 from backend.utils import (
     calculate_academic_year,
@@ -211,6 +213,8 @@ class ExamUpdateRequest(BaseModel):
 class ExamPrepareRequest(BaseModel):
     questions_per_student: int = Field(1, ge=1, le=5)
     delay_seconds: float = Field(0.25, ge=0.0, le=5.0)
+    mode: GenerationMode = "cache"
+    mix_cache_percent: int = Field(50, ge=10, le=90)
 
 
 class ExamAccessUpdateRequest(BaseModel):
@@ -492,12 +496,15 @@ def _preflight_verify_and_allocate(
     exam: Exam,
     delay_seconds: float = 0.2,
     force_new: bool = False,
+    mode: GenerationMode = "cache",
+    mix_cache_percent: int = 50,
     extra_exclude_ids: set[int] | None = None,
 ) -> dict[str, Any]:
     """
-    Pre-flight check: ensure at least (selected_students * questions_per_section)
-    unique questions exist per section for the round difficulty, invoking LLM
-    pool prep if short, failing closed if insufficient, and allocating disjoint slices.
+    Pre-flight check: look at the exact number of students `n` selected/allowed
+    for this exam, compute exact section requirements (n*a, n*s, n*x), acquire
+    unique questions according to `mode` ("cache" | "fresh" | "mix"), fail closed
+    if insufficient, and allocate disjoint slices so every student gets unique questions.
     """
     if db.bind is not None and db.bind.dialect.name == "postgresql":
         db.execute(text("SELECT pg_advisory_xact_lock(:lid)"), {"lid": 810000 + exam.id})
@@ -507,31 +514,6 @@ def _preflight_verify_and_allocate(
         .order_by(ExamStudentAccess.student_id.asc())
         .all()
     )
-    if not allowed_accesses:
-        eligible_students = (
-            db.query(User)
-            .filter(User.role == "student", User.current_unlocked_round >= exam.round_number)
-            .all()
-        )
-        for stu in eligible_students:
-            db.add(
-                ExamStudentAccess(
-                    exam_id=exam.id,
-                    student_id=stu.id,
-                    assigned_question_ids=[],
-                    attempts_used=0,
-                    best_score=0.0,
-                    is_qualified=False,
-                    is_allowed=True,
-                )
-            )
-        db.flush()
-        allowed_accesses = (
-            db.query(ExamStudentAccess)
-            .filter(ExamStudentAccess.exam_id == exam.id, ExamStudentAccess.is_allowed.is_(True))
-            .order_by(ExamStudentAccess.student_id.asc())
-            .all()
-        )
 
     n_students = len(allowed_accesses)
     if n_students == 0:
@@ -539,7 +521,7 @@ def _preflight_verify_and_allocate(
         db.commit()
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot prepare questions: 0 students are allowed/eligible for Round {exam.round_number}. Grant student access in Access Control first.",
+            detail="Cannot prepare questions: 0 students are selected/allowed for this exam. Select students in the Exam Orchestrator or grant access in Access Control first.",
         )
 
     # Exam-to-exam freshness: exclude question IDs already assigned in any exam
@@ -550,6 +532,7 @@ def _preflight_verify_and_allocate(
         | {qid for (qids,) in all_extra_rows for qid in (qids or [])}
         | (extra_exclude_ids or set())
     )
+    resolved_mode: GenerationMode = "fresh" if force_new else mode
     pools = ensure_cbt_sections(
         db=db,
         subject=exam.subject,
@@ -559,6 +542,8 @@ def _preflight_verify_and_allocate(
         subject_count=exam.subject_count,
         students_count=n_students,
         force_new=force_new,
+        mode=resolved_mode,
+        mix_cache_percent=mix_cache_percent,
         exclude_ids=globally_used_ids,
     )
 
@@ -567,12 +552,19 @@ def _preflight_verify_and_allocate(
         "Soft Skills": exam.soft_skills_count * n_students,
         "Subject": exam.subject_count * n_students,
     }
+    seen_pool_ids: set[int] = set()
     for sec, req_cnt in required.items():
-        if req_cnt > 0 and len(pools.get(sec, [])) < req_cnt:
+        deduped = []
+        for q in pools.get(sec, []):
+            if q.id not in seen_pool_ids:
+                seen_pool_ids.add(q.id)
+                deduped.append(q)
+        pools[sec] = deduped[:req_cnt]
+        if req_cnt > 0 and len(pools[sec]) < req_cnt:
             exam.questions_ready = False
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"Pre-flight failed closed: {sec} has {len(pools.get(sec, []))} unique questions, needs {req_cnt}.",
+                detail=f"Pre-flight failed closed: {sec} has {len(pools[sec])} unique questions, needs {req_cnt} ({n_students} students × {req_cnt // n_students}).",
             )
 
     _allocate_disjoint_cbt_questions(db, exam, pools)
@@ -580,8 +572,10 @@ def _preflight_verify_and_allocate(
     return {
         "total_questions_in_pool": sum(len(v) for v in pools.values()),
         "section_pool_counts": {k: len(v) for k, v in pools.items()},
+        "required_counts": required,
         "students_allocated": n_students,
         "questions_per_student": exam.aptitude_count + exam.soft_skills_count + exam.subject_count,
+        "mode": resolved_mode,
     }
 
 
@@ -1330,12 +1324,12 @@ def prepare_exam_questions(
     if not exam:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exam not found.")
 
-    is_rescrape = bool(exam.questions_ready)
     stats = _preflight_verify_and_allocate(
         db=db,
         exam=exam,
         delay_seconds=payload.delay_seconds,
-        force_new=is_rescrape,
+        mode=payload.mode,
+        mix_cache_percent=payload.mix_cache_percent,
     )
     db.commit()
 
@@ -1351,13 +1345,14 @@ def prepare_exam_questions(
 @app.post("/api/admin/exams/{exam_id}/regenerate")
 def regenerate_exam_pool(
     exam_id: int,
+    payload: ExamPrepareRequest = ExamPrepareRequest(),
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
     """
     Replace this exam's allocated pool with a fresh non-overlapping set for the same
-    (Subject, Round, Section Counts), pulling unused questions from PostgreSQL first
-    and generating any shortfall into PostgreSQL, while preserving previous questions in the bank.
+    (Subject, Round, Section Counts) using the selected generation mode ("cache" | "fresh" | "mix"),
+    while preserving previous questions in the bank.
     """
     _check_rate_limit(db, f"prepare:{admin.id}", max_calls=5, window_sec=60.0)
     exam = db.query(Exam).filter(Exam.id == exam_id).first()
@@ -1366,15 +1361,13 @@ def regenerate_exam_pool(
     if exam.is_finished:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot regenerate a finished exam.")
 
-    # force_new=False in _preflight_verify_and_allocate excludes globally_used_ids
-    # (including this exam's current assigned IDs), so it pulls unused DB questions first
-    # and generates only the shortfall via LLM!
     old_extra_ids = set(exam.extra_pool_question_ids or [])
     exam.extra_pool_question_ids = []
     stats = _preflight_verify_and_allocate(
         db=db,
         exam=exam,
-        force_new=False,
+        mode=payload.mode,
+        mix_cache_percent=payload.mix_cache_percent,
         extra_exclude_ids=old_extra_ids,
     )
     db.commit()
@@ -1867,6 +1860,7 @@ def bulk_upload_questions(
 ):
     inserted = 0
     skipped = 0
+    added_questions: list[Question] = []
     for item in items:
         opts = [o.strip() for o in item.options]
         ans = item.correct_answer.strip()
@@ -1893,23 +1887,29 @@ def bulk_upload_questions(
         if exists:
             skipped += 1
             continue
-        db.add(
-            Question(
-                section=item.section,
-                subject=subj,
-                difficulty=diff,
-                title=item.title.strip()[:255],
-                statement=item.statement.strip(),
-                statement_hash=stmt_hash,
-                options=opts,
-                explanation=item.explanation.strip(),
-                test_cases=[{"input": "", "expected_output": ans}],
-                source_url="admin://bulk-upload",
-                is_ready=True,
-            )
+        q = Question(
+            section=item.section,
+            subject=subj,
+            difficulty=diff,
+            title=item.title.strip()[:255],
+            statement=item.statement.strip(),
+            statement_hash=stmt_hash,
+            options=opts,
+            explanation=item.explanation.strip(),
+            test_cases=[{"input": "", "expected_output": ans}],
+            source_url="admin://bulk-upload",
+            is_ready=True,
         )
+        db.add(q)
+        added_questions.append(q)
         inserted += 1
     db.commit()
+    if added_questions:
+        by_pair: dict[tuple[str, str], list[Question]] = {}
+        for q in added_questions:
+            by_pair.setdefault((q.section, q.subject), []).append(q)
+        for (sec, subj), q_list in by_pair.items():
+            save_questions_to_subject_bank(sec, subj, q_list)
     return {"inserted": inserted, "skipped": skipped}
 
 

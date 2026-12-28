@@ -1,0 +1,273 @@
+{
+  "section": "Subject",
+  "subject": "Python",
+  "questions": [
+    {
+      "difficulty": "Easy",
+      "title": "Mutable Default Argument Trap",
+      "statement": "What does `def f(x, lst=[]): lst.append(x); return lst` return on the second call `f(2)` after `f(1)`?",
+      "options": ["[2]", "[1, 2]", "[1]", "TypeError"],
+      "explanation": "Default mutable arguments are evaluated once at function definition time, so `lst` persists across calls: [1, 2].",
+      "correct_answer": "[1, 2]"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "List Slicing Step Reverse",
+      "statement": "What is the output of `'python'[::-1]` in Python 3?",
+      "options": ["'python'", "'nohtyp'", "'p'", "IndexError"],
+      "explanation": "A slice with step -1 iterates from the end to the start, reversing the string to 'nohtyp'.",
+      "correct_answer": "'nohtyp'"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Tuple Immutability Check",
+      "statement": "Which statement about Python tuples is true?",
+      "options": [
+        "Tuples are always faster to sort in-place with .sort()",
+        "A tuple cannot be reassigned to a new variable",
+        "Tuples are immutable, though they can contain mutable objects like lists",
+        "Tuples cannot be used as dictionary keys even if all elements are immutable"
+      ],
+      "explanation": "Tuples themselves cannot be modified (no item assignment), but an inner list inside a tuple can still be mutated.",
+      "correct_answer": "Tuples are immutable, though they can contain mutable objects like lists"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Dictionary Get Default",
+      "statement": "Given `d = {'a': 1}`, what does `d.get('b', 0)` return?",
+      "options": ["None", "KeyError", "0", "1"],
+      "explanation": "`dict.get(key, default)` returns `default` (0) when the key is missing instead of raising KeyError.",
+      "correct_answer": "0"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Set Uniqueness Behavior",
+      "statement": "What is `len({1, 2, 2, 3, True})` in Python 3?",
+      "options": ["5", "4", "3", "2"],
+      "explanation": "In Python, `True == 1` and `hash(True) == hash(1)`, so `{1, 2, 2, 3, True}` has 3 unique elements: {1, 2, 3}.",
+      "correct_answer": "3"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "List Comprehension Filter",
+      "statement": "What does `[x*x for x in range(4) if x % 2 == 0]` evaluate to?",
+      "options": ["[0, 4]", "[0, 1, 4, 9]", "[4]", "[0, 2]"],
+      "explanation": "Even numbers in range(4) are 0 and 2; their squares are 0 and 4.",
+      "correct_answer": "[0, 4]"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Is vs Equality Operator",
+      "statement": "What is the difference between `==` and `is` in Python?",
+      "options": [
+        "`==` compares object identity; `is` compares values",
+        "`==` compares values; `is` compares object identity (memory reference)",
+        "They are identical for all types",
+        "`is` only works on integers"
+      ],
+      "explanation": "`==` checks value equality (`__eq__`), whereas `is` checks whether two references point to the exact same object (`id()`).",
+      "correct_answer": "`==` compares values; `is` compares object identity (memory reference)"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Try Except Finally Flow",
+      "statement": "When does the `finally` block execute in a Python `try...except...finally` statement?",
+      "options": [
+        "Only when an exception is raised",
+        "Only when no exception is raised",
+        "Always, whether an exception occurs or not",
+        "Only if `else` is omitted"
+      ],
+      "explanation": "The `finally` block always executes before leaving the `try` statement, regardless of exceptions.",
+      "correct_answer": "Always, whether an exception occurs or not"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Generator Memory Efficiency",
+      "statement": "What is the key advantage of `(x * 2 for x in range(10**6))` over `[x * 2 for x in range(10**6)]`?",
+      "options": [
+        "It supports random indexing like gen[500]",
+        "It yields items lazily one at a time using O(1) memory",
+        "It runs on multiple CPU cores automatically",
+        "It can be iterated multiple times without recreating"
+      ],
+      "explanation": "A generator expression produces values lazily on demand, avoiding allocating a million-element list in memory.",
+      "correct_answer": "It yields items lazily one at a time using O(1) memory"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Decorator Function Wrapping",
+      "statement": "Why is `@functools.wraps(func)` used inside a Python decorator?",
+      "options": [
+        "To speed up function execution by 2x",
+        "To preserve the wrapped function's `__name__`, `__doc__`, and metadata",
+        "To make the function thread-safe",
+        "To allow the decorator to accept keyword arguments"
+      ],
+      "explanation": "`functools.wraps` copies metadata (`__name__`, `__doc__`, `__wrapped__`, etc.) from the original function to the wrapper.",
+      "correct_answer": "To preserve the wrapped function's `__name__`, `__doc__`, and metadata"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Shallow vs Deep Copy",
+      "statement": "If `a = [[1, 2], [3, 4]]` and `b = a.copy()`, what happens after `b[0][0] = 99`?",
+      "options": [
+        "`a[0][0]` remains 1",
+        "`a[0][0]` becomes 99 as well",
+        "A TypeError is raised",
+        "`b` becomes `[[99, 2]]`"
+      ],
+      "explanation": "`list.copy()` creates a shallow copy; the outer list is new, but inner lists are still shared references.",
+      "correct_answer": "`a[0][0]` becomes 99 as well"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Python MRO C3 Linearization",
+      "statement": "Which algorithm does Python 3 use to determine the Method Resolution Order (MRO) in multiple inheritance?",
+      "options": ["Depth-First Search", "Breadth-First Search", "C3 Linearization", "Round-Robin"],
+      "explanation": "Python 3 uses C3 Linearization to compute a consistent, monotonic MRO for new-style classes.",
+      "correct_answer": "C3 Linearization"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Context Manager Protocol",
+      "statement": "Which two dunder methods must a class implement to be used with Python's `with` statement?",
+      "options": [
+        "`__open__` and `__close__`",
+        "`__enter__` and `__exit__`",
+        "`__start__` and `__stop__`",
+        "`__iter__` and `__next__`"
+      ],
+      "explanation": "The context manager protocol requires `__enter__` (setup) and `__exit__` (teardown/exception handling).",
+      "correct_answer": "`__enter__` and `__exit__`"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Args and Kwargs Unpacking",
+      "statement": "In `def fn(a, *args, **kwargs):`, what types are `args` and `kwargs` inside `fn`?",
+      "options": [
+        "`list` and `dict`",
+        "`tuple` and `dict`",
+        "`tuple` and `set`",
+        "`list` and `tuple`"
+      ],
+      "explanation": "`*args` packs extra positional arguments into a `tuple`, and `**kwargs` packs extra keyword arguments into a `dict`.",
+      "correct_answer": "`tuple` and `dict`"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Dict Comprehension Swap",
+      "statement": "What does `{v: k for k, v in {'x': 1, 'y': 2}.items()}` produce?",
+      "options": ["{1: 'x', 2: 'y'}", "{'x': 1, 'y': 2}", "[1, 2]", "TypeError"],
+      "explanation": "Iterating `.items()` yields `(k, v)` pairs, and `{v: k ...}` inverts keys and values to `{1: 'x', 2: 'y'}`.",
+      "correct_answer": "{1: 'x', 2: 'y'}"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Lambda Late Binding Closure",
+      "statement": "What does `[fn() for fn in [lambda: i for i in range(3)]]` evaluate to?",
+      "options": ["[0, 1, 2]", "[2, 2, 2]", "[0, 0, 0]", "[3, 3, 3]"],
+      "explanation": "Python closures bind variables by name (late binding), so all lambdas look up `i` after the loop ends, when `i == 2`.",
+      "correct_answer": "[2, 2, 2]"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "GIL Impact on Concurrency",
+      "statement": "In CPython, why does `multiprocessing` outperform `threading` for CPU-bound tasks?",
+      "options": [
+        "Threads cannot share memory in Python",
+        "The Global Interpreter Lock (GIL) allows only one thread to execute Python bytecode at a time per process",
+        "`multiprocessing` uses async/await under the hood",
+        "Threads are limited to 2 per CPU core"
+      ],
+      "explanation": "Each process in `multiprocessing` has its own Python interpreter and GIL, enabling true parallel CPU execution.",
+      "correct_answer": "The Global Interpreter Lock (GIL) allows only one thread to execute Python bytecode at a time per process"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Slots Memory Optimization",
+      "statement": "What is the primary effect of defining `__slots__ = ('x', 'y')` on a Python class?",
+      "options": [
+        "Makes all attributes read-only",
+        "Prevents creation of per-instance `__dict__`, reducing memory usage",
+        "Automatically serializes instances to JSON",
+        "Enables multiple inheritance"
+      ],
+      "explanation": "`__slots__` allocates a fixed-size array for attributes instead of a dynamic `__dict__` per instance, saving memory.",
+      "correct_answer": "Prevents creation of per-instance `__dict__`, reducing memory usage"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Descriptor Protocol Get Set",
+      "statement": "Which methods define a Python data descriptor?",
+      "options": [
+        "`__getattr__` and `__setattr__`",
+        "`__get__` along with `__set__` or `__delete__`",
+        "`__call__` and `__repr__`",
+        "`__new__` and `__init__`"
+      ],
+      "explanation": "A descriptor implementing `__set__` or `__delete__` (in addition to `__get__`) is a data descriptor, taking precedence over instance `__dict__`.",
+      "correct_answer": "`__get__` along with `__set__` or `__delete__`"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Asyncio Event Loop Blocking",
+      "statement": "What happens if you call `time.sleep(5)` inside an `async def` coroutine on an `asyncio` event loop?",
+      "options": [
+        "Other coroutines run concurrently during those 5 seconds",
+        "The entire event loop thread blocks for 5 seconds, stalling all other tasks",
+        "Python raises RuntimeError",
+        "It automatically converts to `await asyncio.sleep(5)`"
+      ],
+      "explanation": "`time.sleep` is a synchronous blocking call that halts the single-threaded event loop; `await asyncio.sleep(5)` must be used instead.",
+      "correct_answer": "The entire event loop thread blocks for 5 seconds, stalling all other tasks"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Metaclass Call Order",
+      "statement": "When instantiating a class `MyClass()`, which method on its metaclass runs first?",
+      "options": ["`MyClass.__init__`", "`Meta.__call__`", "`MyClass.__new__`", "`Meta.__new__`"],
+      "explanation": "Instantiating `MyClass()` invokes `type(MyClass).__call__` (`Meta.__call__`), which in turn calls `MyClass.__new__` and `MyClass.__init__`.",
+      "correct_answer": "`Meta.__call__`"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Weakref Cache Benefit",
+      "statement": "Why is `weakref.WeakValueDictionary` useful for caching large objects?",
+      "options": [
+        "It encrypts cached values automatically",
+        "It allows the garbage collector to reclaim objects when no strong references remain",
+        "It persists cache entries to disk",
+        "It locks keys across processes"
+      ],
+      "explanation": "Weak references do not increment the reference count, preventing memory leaks when cached objects are no longer used elsewhere.",
+      "correct_answer": "It allows the garbage collector to reclaim objects when no strong references remain"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Hashability Requirement Custom Class",
+      "statement": "If a custom Python class overrides `__eq__` without defining `__hash__`, what happens?",
+      "options": [
+        "It inherits `object.__hash__` unchanged",
+        "`__hash__` is automatically set to `None`, making instances unhashable",
+        "Python generates a hash from all attributes",
+        "A SyntaxError is raised"
+      ],
+      "explanation": "In Python 3, defining `__eq__` without `__hash__` sets `__hash__ = None` to preserve the hash-equality invariant.",
+      "correct_answer": "`__hash__` is automatically set to `None`, making instances unhashable"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Iterator Exhaustion Behavior",
+      "statement": "What happens if you pass an iterator `it = iter([1, 2, 3])` to `sum(it)` and then `list(it)`?",
+      "options": [
+        "`sum` is 6 and `list` is `[1, 2, 3]`",
+        "`sum` is 6 and `list` is `[]`",
+        "StopIteration is raised uncaught",
+        "`list` is `[3]`"
+      ],
+      "explanation": "Iterators are single-pass; `sum(it)` consumes all items, so `list(it)` receives an exhausted iterator and returns `[]`.",
+      "correct_answer": "`sum` is 6 and `list` is `[]`"
+    }
+  ]
+}

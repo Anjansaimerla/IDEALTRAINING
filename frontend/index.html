@@ -429,7 +429,7 @@
               </div>
               <div class="field">
                 <div class="label-row">
-                  <label>Eligible Student Selection (leave unchecked for all round-eligible)</label>
+                  <label>Select Students for Exam (<span id="ex-selected-n" class="mono tabular">n = 0</span>)</label>
                   <button id="ex-select-filtered-btn" class="btn btn-ghost btn-sm" type="button">Select Filtered</button>
                 </div>
                 <div id="ex-filter-bar" class="filter-bar compact">
@@ -452,6 +452,9 @@
                   </select>
                 </div>
                 <div id="ex-student-checklist" class="checklist-box"></div>
+                <div id="ex-pool-preview" class="card-sub mono tabular" style="margin-top:6px;">
+                  Pool formula: n=0 · Apt (n×a)=0 · Soft (n×s)=0 · Subj (n×x)=0 · Total Unique=0
+                </div>
               </div>
               <button class="btn btn-primary btn-full" type="submit">Create Exam Session</button>
             </form>
@@ -462,9 +465,25 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">Exams, Cache Pre-Flight &amp; Live Monitor</h2>
-                <p class="card-sub">Allocate fresh non-overlapping 3-section sets, monitor students, and export results</p>
+                <p class="card-sub">Allocate exact n×a, n×s, n×x unique sets, monitor students, and export results</p>
               </div>
               <button id="refresh-exams-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+            </div>
+            <div class="elevated-panel" style="margin-bottom:14px;">
+              <div class="field-row" style="align-items:end; gap:12px; flex-wrap:wrap;">
+                <div class="field" style="flex:1; min-width:220px; margin-bottom:0;">
+                  <label for="orch-gen-mode">Question Generation Mode</label>
+                  <select id="orch-gen-mode" class="select-input">
+                    <option value="cache">Use Cached Pool (PostgreSQL + Subject Offline Seed)</option>
+                    <option value="fresh">Purely Generate New (Fresh LLM Questions)</option>
+                    <option value="mix">Mix of Both (Cached Pool + Fresh LLM)</option>
+                  </select>
+                </div>
+                <div id="orch-mix-wrap" class="field hidden" style="width:150px; margin-bottom:0;">
+                  <label for="orch-mix-pct">Cache % (Mix)</label>
+                  <input id="orch-mix-pct" type="number" min="10" max="90" step="10" value="50" class="mono tabular" />
+                </div>
+              </div>
             </div>
             <div id="admin-exams-list" class="exams-stack"></div>
           </div>

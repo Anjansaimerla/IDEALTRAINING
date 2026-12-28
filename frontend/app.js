@@ -1129,6 +1129,7 @@ function renderEligibleChecklist() {
   const filtered = applyFilterAndSort(roundEligible, "ex");
   if (!filtered.length) {
     checklist.innerHTML = `<span class="card-sub">No eligible non-qualified students for Round ${selectedRound}.</span>`;
+    updateOrchestratorPoolPreview();
     return;
   }
   const checkedSet = new Set(
@@ -1147,6 +1148,29 @@ function renderEligibleChecklist() {
     `
     )
     .join("");
+  updateOrchestratorPoolPreview();
+}
+
+function updateOrchestratorPoolPreview() {
+  const n = document.querySelectorAll("#ex-student-checklist input[type='checkbox']:checked").length;
+  const a = Number($("ex-apt-count")?.value || 0);
+  const s = Number($("ex-soft-count")?.value || 0);
+  const x = Number($("ex-subj-count")?.value || 0);
+  const nEl = $("ex-selected-n");
+  const prevEl = $("ex-pool-preview");
+  if (nEl) nEl.textContent = `n = ${n}`;
+  if (prevEl) {
+    prevEl.textContent = `Pool formula: n=${n} · Apt (n×a)=${n * a} · Soft (n×s)=${n * s} · Subj (n×x)=${n * x} · Total Unique=${n * (a + s + x)}`;
+  }
+}
+
+function getOrchestratorGenOptions() {
+  const mode = $("orch-gen-mode")?.value || "cache";
+  const pct = Number($("orch-mix-pct")?.value || 50);
+  return {
+    mode,
+    mix_cache_percent: Math.max(10, Math.min(90, Number.isFinite(pct) ? pct : 50)),
+  };
 }
 
 function renderRosterStudentsTable() {
@@ -1343,6 +1367,11 @@ async function handleCreateExam(e) {
     document.querySelectorAll("#ex-student-checklist input[type='checkbox']:checked")
   ).map((cb) => Number(cb.value));
 
+  if (!checked.length) {
+    showToast("Select at least 1 student for the exam (or use Select Filtered).", "error");
+    return;
+  }
+
   const optNum = (id) => {
     const v = $(id).value.trim();
     return v === "" ? null : Number(v);
@@ -1365,7 +1394,7 @@ async function handleCreateExam(e) {
         aptitude_cutoff: optNum("ex-apt-cutoff"),
         soft_skills_cutoff: optNum("ex-soft-cutoff"),
         subject_cutoff: optNum("ex-subj-cutoff"),
-        allowed_student_ids: checked.length ? checked : null,
+        allowed_student_ids: checked,
       }),
     });
     if (res.allowed_students_count === 0) {
@@ -1384,6 +1413,7 @@ async function handleCreateExam(e) {
     $("ex-subj-count").value = "10";
     $("ex-marks-per-q").value = "4";
     $("ex-duration").value = "30";
+    updateOrchestratorPoolPreview();
     await loadAdminExams();
   } catch (err) {
     showToast(err.message, "error");
@@ -1526,14 +1556,16 @@ async function loadAdminExams() {
 
 async function prepareExam(examId, btn) {
   try {
+    const { mode, mix_cache_percent } = getOrchestratorGenOptions();
     btn.disabled = true;
-    btn.textContent = "Generating & Allocating...";
+    btn.textContent = mode === "fresh" ? "Generating Fresh..." : mode === "mix" ? "Mixing Pool..." : "Allocating Cache...";
     const res = await apiFetch(`/api/admin/exams/${examId}/prepare`, {
       method: "POST",
-      body: JSON.stringify({ questions_per_student: 1, delay_seconds: 0.1 }),
+      body: JSON.stringify({ questions_per_student: 1, delay_seconds: 0.1, mode, mix_cache_percent }),
     });
+    const sc = res.section_pool_counts || {};
     showToast(
-      `Prepared! ${res.total_questions_in_pool} unique questions allocated across ${res.students_allocated} students.`,
+      `Prepared (${res.mode})! ${res.total_questions_in_pool} unique Qs [Apt:${sc.Aptitude || 0}, Soft:${sc["Soft Skills"] || 0}, Subj:${sc.Subject || 0}] for ${res.students_allocated} students.`,
       "success"
     );
     await Promise.all([loadAdminExams(), loadAdminCacheTab()]);
@@ -1545,11 +1577,16 @@ async function prepareExam(examId, btn) {
 
 async function regenerateExamPool(examId, btn) {
   try {
+    const { mode, mix_cache_percent } = getOrchestratorGenOptions();
     btn.disabled = true;
     btn.textContent = "Regenerating...";
-    const res = await apiFetch(`/api/admin/exams/${examId}/regenerate`, { method: "POST" });
+    const res = await apiFetch(`/api/admin/exams/${examId}/regenerate`, {
+      method: "POST",
+      body: JSON.stringify({ questions_per_student: 1, delay_seconds: 0.1, mode, mix_cache_percent }),
+    });
+    const sc = res.section_pool_counts || {};
     showToast(
-      `Regenerated fresh pool (${res.total_questions_in_pool} questions) while keeping prior questions in Question Bank.`,
+      `Regenerated (${res.mode}): ${res.total_questions_in_pool} unique Qs [Apt:${sc.Aptitude || 0}, Soft:${sc["Soft Skills"] || 0}, Subj:${sc.Subject || 0}] for ${res.students_allocated} students.`,
       "success"
     );
     await Promise.all([loadAdminExams(), loadAdminCacheTab()]);
@@ -2748,10 +2785,18 @@ document.addEventListener("DOMContentLoaded", () => {
   $("acc-f-search").addEventListener("input", renderAdminAccessTable);
 
   $("ex-round").addEventListener("change", renderEligibleChecklist);
+  $("ex-student-checklist").addEventListener("change", updateOrchestratorPoolPreview);
+  ["ex-apt-count", "ex-soft-count", "ex-subj-count"].forEach((id) => {
+    $(id).addEventListener("input", updateOrchestratorPoolPreview);
+  });
+  $("orch-gen-mode").addEventListener("change", () => {
+    $("orch-mix-wrap").classList.toggle("hidden", $("orch-gen-mode").value !== "mix");
+  });
   $("ex-select-filtered-btn").addEventListener("click", () => {
     const cbs = document.querySelectorAll("#ex-student-checklist input[type='checkbox']");
     const allChecked = Array.from(cbs).every((cb) => cb.checked);
     cbs.forEach((cb) => { cb.checked = !allChecked; });
+    updateOrchestratorPoolPreview();
   });
 
   $("acc-exam-select").addEventListener("change", loadAdminAccess);

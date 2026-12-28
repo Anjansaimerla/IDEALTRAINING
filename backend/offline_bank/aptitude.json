@@ -1,0 +1,198 @@
+{
+  "section": "Aptitude",
+  "subject": "Aptitude",
+  "questions": [
+    {
+      "difficulty": "Easy",
+      "title": "Percentage Increase on Price",
+      "statement": "A laptop priced at Rs. 40,000 is increased by 15% and then discounted by 10%. What is the final price?",
+      "options": ["Rs. 41,400", "Rs. 42,000", "Rs. 41,000", "Rs. 42,400"],
+      "explanation": "After 15% increase: 40000 * 1.15 = 46000. After 10% discount: 46000 * 0.90 = 41400.",
+      "correct_answer": "Rs. 41,400"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Simple Ratio Sharing",
+      "statement": "Rs. 1,800 is divided among A, B, and C in the ratio 2:3:4. What is B's share?",
+      "options": ["Rs. 400", "Rs. 600", "Rs. 800", "Rs. 500"],
+      "explanation": "Sum of ratio parts = 2 + 3 + 4 = 9. B's share = (3 / 9) * 1800 = 600.",
+      "correct_answer": "Rs. 600"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Average Speed Equal Distances",
+      "statement": "A car travels from A to B at 40 km/h and returns from B to A at 60 km/h. What is the average speed for the entire trip?",
+      "options": ["48 km/h", "50 km/h", "52 km/h", "45 km/h"],
+      "explanation": "Average speed for equal distances = 2ab/(a+b) = (2 * 40 * 60) / (40 + 60) = 4800 / 100 = 48 km/h.",
+      "correct_answer": "48 km/h"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Simple Interest Calculation",
+      "statement": "What is the simple interest on Rs. 5,000 at 8% per annum for 3 years?",
+      "options": ["Rs. 1,000", "Rs. 1,200", "Rs. 1,500", "Rs. 800"],
+      "explanation": "SI = (P * R * T) / 100 = (5000 * 8 * 3) / 100 = 1200.",
+      "correct_answer": "Rs. 1,200"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Work Together Two Workers",
+      "statement": "A can complete a job in 12 days and B can complete it in 24 days. In how many days can they finish it working together?",
+      "options": ["6 days", "8 days", "9 days", "10 days"],
+      "explanation": "Combined rate = 1/12 + 1/24 = 3/24 = 1/8 per day. Together they take 8 days.",
+      "correct_answer": "8 days"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Number Series Next Term",
+      "statement": "Find the next number in the series: 3, 7, 15, 31, 63, ?",
+      "options": ["125", "126", "127", "129"],
+      "explanation": "Each term is (previous * 2) + 1. So 63 * 2 + 1 = 127.",
+      "correct_answer": "127"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Profit Percentage Basic",
+      "statement": "A shopkeeper buys an article for Rs. 250 and sells it for Rs. 300. What is his profit percentage?",
+      "options": ["15%", "20%", "25%", "16.67%"],
+      "explanation": "Profit = 300 - 250 = 50. Profit% = (50 / 250) * 100 = 20%.",
+      "correct_answer": "20%"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Fair Die Even Probability",
+      "statement": "A fair six-sided die is rolled once. What is the probability of getting a number greater than 4?",
+      "options": ["1/6", "1/3", "1/2", "2/3"],
+      "explanation": "Numbers greater than 4 are {5, 6}, which is 2 outcomes out of 6. Probability = 2/6 = 1/3.",
+      "correct_answer": "1/3"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Train Crossing Platform",
+      "statement": "A 180 m long train running at 54 km/h crosses a platform in 24 seconds. What is the length of the platform?",
+      "options": ["160 m", "180 m", "200 m", "220 m"],
+      "explanation": "Speed = 54 * (5/18) = 15 m/s. Total distance = 15 * 24 = 360 m. Platform = 360 - 180 = 180 m.",
+      "correct_answer": "180 m"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Compound Interest Difference",
+      "statement": "The difference between compound interest and simple interest on Rs. 10,000 for 2 years at 10% per annum is:",
+      "options": ["Rs. 100", "Rs. 150", "Rs. 200", "Rs. 50"],
+      "explanation": "For 2 years, CI - SI = P * (r/100)^2 = 10000 * (0.1)^2 = 100.",
+      "correct_answer": "Rs. 100"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Pipes and Cisterns Leak",
+      "statement": "Pipe A fills a tank in 10 hours and Pipe B empties it in 15 hours. If both are opened together, in how many hours will the tank be full?",
+      "options": ["20 hours", "25 hours", "30 hours", "35 hours"],
+      "explanation": "Net fill rate = 1/10 - 1/15 = (3 - 2)/30 = 1/30 per hour. Time = 30 hours.",
+      "correct_answer": "30 hours"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Committee Selection Combinations",
+      "statement": "In how many ways can a committee of 3 people be chosen from 5 men and 4 women if it must include at least 2 women?",
+      "options": ["30", "34", "40", "24"],
+      "explanation": "Cases: (2 women, 1 man) = C(4,2)*C(5,1) = 6*5 = 30; (3 women, 0 men) = C(4,3) = 4. Total = 34.",
+      "correct_answer": "34"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Mixture Replacement Ratio",
+      "statement": "A 40-liter mixture of milk and water has 25% water. How many liters of water must be added to make water 40% of the new mixture?",
+      "options": ["8 liters", "10 liters", "12 liters", "15 liters"],
+      "explanation": "Milk = 30 L (75%), Water = 10 L. For milk to be 60%, total = 30 / 0.6 = 50 L. Water added = 50 - 40 = 10 L.",
+      "correct_answer": "10 liters"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Clock Angle at 3:30",
+      "statement": "What is the acute angle between the hour hand and the minute hand of a clock at 3:30?",
+      "options": ["60 degrees", "75 degrees", "90 degrees", "85 degrees"],
+      "explanation": "Angle = |30H - 5.5M| = |30*3 - 5.5*30| = |90 - 165| = 75 degrees.",
+      "correct_answer": "75 degrees"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Marked Price Discount Profit",
+      "statement": "A trader marks his goods 40% above cost price and allows a 20% discount. What is his net profit percentage?",
+      "options": ["10%", "12%", "15%", "20%"],
+      "explanation": "Let CP = 100. MP = 140. SP = 140 * 0.80 = 112. Profit = 12%.",
+      "correct_answer": "12%"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Two Dice Sum Seven",
+      "statement": "Two fair six-sided dice are thrown simultaneously. What is the probability that the sum of the numbers is 7?",
+      "options": ["1/12", "1/9", "1/6", "5/36"],
+      "explanation": "Favorable pairs: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) = 6 out of 36. Probability = 6/36 = 1/6.",
+      "correct_answer": "1/6"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Boats and Streams Round Trip",
+      "statement": "A boat takes 4 hours to travel 32 km downstream and 8 hours to return upstream. What is the speed of the stream?",
+      "options": ["1 km/h", "2 km/h", "3 km/h", "4 km/h"],
+      "explanation": "Downstream speed = 32/4 = 8 km/h. Upstream speed = 32/8 = 4 km/h. Stream = (8 - 4)/2 = 2 km/h.",
+      "correct_answer": "2 km/h"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Circular Permutations Fixed Pair",
+      "statement": "In how many ways can 6 people sit around a circular table if 2 specific people must always sit together?",
+      "options": ["24", "48", "96", "120"],
+      "explanation": "Treat the 2 people as 1 unit -> 5 units around a circle = (5-1)! = 24 ways. The 2 people arrange in 2! = 2 ways. Total = 24 * 2 = 48.",
+      "correct_answer": "48"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Bayes Conditional Defect",
+      "statement": "Machine A produces 60% of items (2% defective) and Machine B produces 40% (3% defective). If a randomly chosen item is defective, what is the probability it came from Machine A?",
+      "options": ["1/2", "3/5", "2/5", "3/7"],
+      "explanation": "P(A|D) = (0.6*0.02) / (0.6*0.02 + 0.4*0.03) = 0.012 / (0.012 + 0.012) = 1/2.",
+      "correct_answer": "1/2"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Remainder Modulo Power",
+      "statement": "What is the remainder when 7^100 is divided by 5?",
+      "options": ["1", "2", "3", "4"],
+      "explanation": "7 ≡ 2 (mod 5). 2^4 = 16 ≡ 1 (mod 5). Since 100 = 4 * 25, 7^100 ≡ (2^4)^25 ≡ 1^25 = 1 (mod 5).",
+      "correct_answer": "1"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Work Efficiency Ratio",
+      "statement": "A is twice as efficient as B, and together they finish a task in 14 days. How many days would A alone take to finish it?",
+      "options": ["21 days", "24 days", "28 days", "35 days"],
+      "explanation": "Let B's rate = r, A's rate = 2r. Combined rate = 3r = 1/14, so r = 1/42. A's rate = 2/42 = 1/21, so A takes 21 days.",
+      "correct_answer": "21 days"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Successive Replacement Dilution",
+      "statement": "A vessel contains 80 liters of pure milk. 8 liters are drawn and replaced with water, and this process is repeated once more. How much milk remains?",
+      "options": ["64.0 liters", "64.8 liters", "65.6 liters", "62.4 liters"],
+      "explanation": "Remaining milk = 80 * (1 - 8/80)^2 = 80 * (0.9)^2 = 80 * 0.81 = 64.8 liters.",
+      "correct_answer": "64.8 liters"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Syllogism Logical Conclusion",
+      "statement": "Statements: All servers are nodes. Some nodes are clusters. Conclusions: I. Some servers are clusters. II. All clusters are nodes. Which conclusion(s) logically follow?",
+      "options": ["Only I follows", "Only II follows", "Both I and II follow", "Neither I nor II follows"],
+      "explanation": "From 'All servers are nodes' and 'Some nodes are clusters', servers and clusters need not overlap (I fails), and not all clusters are nodes (II fails).",
+      "correct_answer": "Neither I nor II follows"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Compound Interest Half-Yearly",
+      "statement": "Find the compound interest on Rs. 8,000 at 10% per annum for 1 year, compounded half-yearly.",
+      "options": ["Rs. 800", "Rs. 820", "Rs. 840", "Rs. 860"],
+      "explanation": "Half-yearly rate = 5%, periods = 2. Amount = 8000 * (1.05)^2 = 8000 * 1.1025 = 8820. CI = 820.",
+      "correct_answer": "Rs. 820"
+    }
+  ]
+}

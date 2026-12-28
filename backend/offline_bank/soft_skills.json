@@ -1,0 +1,318 @@
+{
+  "section": "Soft Skills",
+  "subject": "Soft Skills",
+  "questions": [
+    {
+      "difficulty": "Easy",
+      "title": "Active Listening in Meetings",
+      "statement": "During a team stand-up, a teammate is explaining a blocker they are facing. Which action best demonstrates active listening?",
+      "options": [
+        "Checking your phone while nodding occasionally",
+        "Interrupting immediately to suggest your own solution",
+        "Maintaining eye contact, letting them finish, and paraphrasing the key blocker",
+        "Waiting silently until it is your turn to speak without asking follow-up questions"
+      ],
+      "explanation": "Active listening requires full attention, letting the speaker finish, and confirming understanding by paraphrasing.",
+      "correct_answer": "Maintaining eye contact, letting them finish, and paraphrasing the key blocker"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Professional Email Subject Line",
+      "statement": "You need to email your project manager about a delay in the API integration task. Which subject line is most professional?",
+      "options": [
+        "URGENT READ NOW!!!",
+        "Hey, small problem",
+        "Update: API Integration Timeline & Revised ETA",
+        "No subject"
+      ],
+      "explanation": "A clear, concise, and informative subject line helps the recipient prioritize and understand the context immediately.",
+      "correct_answer": "Update: API Integration Timeline & Revised ETA"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Punctuality and Time Management",
+      "statement": "You realize you will be 10 minutes late to an important client call due to an unexpected transit issue. What should you do?",
+      "options": [
+        "Join 10 minutes late without saying anything",
+        "Inform the organizer and team in advance with your expected arrival time",
+        "Skip the meeting entirely and send an email the next day",
+        "Blame the traffic during the first five minutes of the call"
+      ],
+      "explanation": "Proactive communication ahead of time shows respect for others' schedules and professionalism.",
+      "correct_answer": "Inform the organizer and team in advance with your expected arrival time"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Receiving Constructive Feedback",
+      "statement": "Your mentor points out that your code documentation is unclear. How should you respond?",
+      "options": [
+        "Argue that the code is self-explanatory",
+        "Thank them, ask for specific examples, and update the docs accordingly",
+        "Ignore the comment and move to the next ticket",
+        "Complain to another teammate about the mentor"
+      ],
+      "explanation": "Accepting constructive feedback gracefully and asking clarifying questions drives continuous improvement.",
+      "correct_answer": "Thank them, ask for specific examples, and update the docs accordingly"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Teamwork Credit Sharing",
+      "statement": "A project you worked on with three teammates receives praise from leadership. What is the best response?",
+      "options": [
+        "Take full credit since you wrote the final report",
+        "Acknowledge the collective effort and highlight teammates' contributions",
+        "Say nothing and change the subject",
+        "Point out the parts where teammates were slow"
+      ],
+      "explanation": "Sharing credit builds trust, morale, and strong collaborative relationships in a team.",
+      "correct_answer": "Acknowledge the collective effort and highlight teammates' contributions"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Prioritizing Competing Tasks",
+      "statement": "You have three tasks due today, and you realize you cannot complete all three at high quality before 5 PM. What is the best first step?",
+      "options": [
+        "Rush through all three and submit buggy work",
+        "Work on the easiest task first and ignore the others",
+        "Assess urgency/impact and align with your manager on priorities early",
+        "Stay silent and hope no one notices"
+      ],
+      "explanation": "Early prioritization and stakeholder alignment prevent last-minute surprises and protect quality.",
+      "correct_answer": "Assess urgency/impact and align with your manager on priorities early"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Workplace Confidentiality",
+      "statement": "A friend from another company asks you about an unreleased product feature your team is building. How should you respond?",
+      "options": [
+        "Share high-level details since they are a close friend",
+        "Politely decline to share confidential company information",
+        "Send them a screenshot of the internal roadmap",
+        "Post about it on social media without naming the company"
+      ],
+      "explanation": "Protecting proprietary and unreleased information is a core professional and ethical obligation.",
+      "correct_answer": "Politely decline to share confidential company information"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Virtual Meeting Etiquette",
+      "statement": "During a large online presentation, what is standard professional etiquette?",
+      "options": [
+        "Keep your microphone unmuted while typing loudly",
+        "Mute your microphone when not speaking and use chat or raise-hand for questions",
+        "Multitask on unrelated work while presenting",
+        "Record the meeting secretly without informing anyone"
+      ],
+      "explanation": "Muting when idle prevents background noise and keeps the session smooth for all participants.",
+      "correct_answer": "Mute your microphone when not speaking and use chat or raise-hand for questions"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Resolving Technical Disagreement",
+      "statement": "Two senior engineers on your team strongly disagree on a database design, stalling progress. As a team member, what is the most constructive approach?",
+      "options": [
+        "Side with the louder engineer to end the discussion quickly",
+        "Propose listing objective trade-offs, benchmarks, and requirements to evaluate both options",
+        "Escalate immediately to HR",
+        "Build your own third design without telling either of them"
+      ],
+      "explanation": "Shifting the conversation to objective criteria and trade-offs depersonalizes conflict and leads to better decisions.",
+      "correct_answer": "Propose listing objective trade-offs, benchmarks, and requirements to evaluate both options"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Owning a Production Mistake",
+      "statement": "You accidentally pushed a configuration change that caused a brief service outage. What should you do?",
+      "options": [
+        "Quietly revert it and hope nobody checks the logs",
+        "Blame the testing team for not catching it",
+        "Immediately alert the team, help mitigate/revert, and share root-cause learnings",
+        "Wait until the next weekly review to mention it"
+      ],
+      "explanation": "Prompt ownership minimizes downtime and builds psychological safety and accountability.",
+      "correct_answer": "Immediately alert the team, help mitigate/revert, and share root-cause learnings"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Cross-Functional Communication",
+      "statement": "You need to explain a complex backend latency issue to non-technical stakeholders. How should you frame it?",
+      "options": [
+        "Use deep database lock terminology so they see how hard it is",
+        "Explain the user impact, timeline to resolve, and mitigation plan in plain language",
+        "Tell them it is too technical for them to understand",
+        "Send them raw stack traces"
+      ],
+      "explanation": "Tailoring communication to the audience's needs—focusing on impact and next steps—ensures clarity.",
+      "correct_answer": "Explain the user impact, timeline to resolve, and mitigation plan in plain language"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Handling Scope Creep",
+      "statement": "Two days before a sprint deadline, a stakeholder asks for a major new feature to be squeezed in. What is the best response?",
+      "options": [
+        "Say yes immediately and burn out working overnight",
+        "Say no flatly without explanation",
+        "Acknowledge the request, explain the impact on the current deadline, and propose scheduling it next sprint or trading off existing scope",
+        "Ignore the message until after the release"
+      ],
+      "explanation": "Transparently communicating trade-offs lets stakeholders make informed priority decisions.",
+      "correct_answer": "Acknowledge the request, explain the impact on the current deadline, and propose scheduling it next sprint or trading off existing scope"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Giving Peer Feedback",
+      "statement": "A teammate's pull requests consistently lack unit tests, slowing down reviews. How should you address this?",
+      "options": [
+        "Publicly criticize them in the company-wide channel",
+        "Have a respectful 1-on-1 conversation focusing on specific examples and how tests help the team",
+        "Refuse to review any of their future work",
+        "Complain to other peers behind their back"
+      ],
+      "explanation": "Private, specific, and behavior-focused feedback is respectful and much more likely to result in positive change.",
+      "correct_answer": "Have a respectful 1-on-1 conversation focusing on specific examples and how tests help the team"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Onboarding a New Joiner",
+      "statement": "A new intern joins your team and seems hesitant to ask questions. What can you do to support them?",
+      "options": [
+        "Tell them to figure everything out on their own",
+        "Proactively check in, share key docs, and encourage questions in a welcoming tone",
+        "Assign them the hardest production bug on day one",
+        "Wait for them to message you first"
+      ],
+      "explanation": "Proactive mentorship and an open environment accelerate onboarding and psychological safety.",
+      "correct_answer": "Proactively check in, share key docs, and encourage questions in a welcoming tone"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "STAR Method in Interviews",
+      "statement": "When answering a behavioral interview question like 'Tell me about a time you solved a conflict', what does STAR stand for?",
+      "options": [
+        "Strategy, Tactics, Action, Review",
+        "Situation, Task, Action, Result",
+        "Summary, Target, Analysis, Reflection",
+        "Scope, Timeline, Execution, Report"
+      ],
+      "explanation": "The STAR framework structures behavioral answers clearly: Situation, Task, Action, and Result.",
+      "correct_answer": "Situation, Task, Action, Result"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Written vs Synchronous Communication",
+      "statement": "When is a quick synchronous call preferable to a long email thread?",
+      "options": [
+        "When sharing a routine weekly status update",
+        "When resolving a nuanced, high-urgency misunderstanding with back-and-forth",
+        "When archiving a formal policy decision",
+        "When sending a calendar invite"
+      ],
+      "explanation": "Nuanced or urgent back-and-forth issues are resolved faster synchronously, followed by a written summary.",
+      "correct_answer": "When resolving a nuanced, high-urgency misunderstanding with back-and-forth"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Ethical Dilemma Data Privacy",
+      "statement": "Your manager asks you to export unmasked customer personal data to a personal laptop for faster debugging. What should you do?",
+      "options": [
+        "Comply immediately because your manager asked",
+        "Politely decline, cite data privacy/security policy, and propose using anonymized test data in a secure environment",
+        "Do it without telling anyone",
+        "Resign on the spot without explanation"
+      ],
+      "explanation": "Upholding data privacy policies while offering a compliant alternative protects both customers and the organization.",
+      "correct_answer": "Politely decline, cite data privacy/security policy, and propose using anonymized test data in a secure environment"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Leading Without Authority",
+      "statement": "You are leading a cross-team initiative, but another team's engineer is unresponsive because their own manager has different priorities. What is the best move?",
+      "options": [
+        "Send passive-aggressive reminders every hour",
+        "Align with both teams' leads on shared goals, clarify dependencies, and agree on realistic milestones",
+        "Do their team's work yourself without permission",
+        "Cancel the initiative"
+      ],
+      "explanation": "Influencing across teams requires aligning on shared business goals and resolving priority conflicts with stakeholders.",
+      "correct_answer": "Align with both teams' leads on shared goals, clarify dependencies, and agree on realistic milestones"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Blameless Post-Mortem Culture",
+      "statement": "After a major outage, what is the primary goal of a blameless post-mortem?",
+      "options": [
+        "Identifying which individual should be penalized",
+        "Understanding systemic causes, improving safeguards, and preventing recurrence",
+        "Hiding the incident from leadership",
+        "Rewriting history so metrics look better"
+      ],
+      "explanation": "Blameless post-mortems focus on systemic gaps and process improvements rather than punishing individuals.",
+      "correct_answer": "Understanding systemic causes, improving safeguards, and preventing recurrence"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Managing Upward Expectations",
+      "statement": "Midway through a quarter, you discover a key assumption in your project is invalid and will add 3 weeks to delivery. How do you manage upward?",
+      "options": [
+        "Wait until the deadline to announce the delay",
+        "Present the finding early with revised options (scope cut, extra resources, or new date) and a recommendation",
+        "Cut corners on security to hit the original date",
+        "Blame the original spec author"
+      ],
+      "explanation": "Bringing solutions and trade-offs alongside bad news early enables leadership to make timely decisions.",
+      "correct_answer": "Present the finding early with revised options (scope cut, extra resources, or new date) and a recommendation"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Psychological Safety in Teams",
+      "statement": "Which leader behavior most strongly fosters psychological safety in an engineering team?",
+      "options": [
+        "Expecting zero mistakes and calling out errors harshly",
+        "Admitting their own uncertainties, welcoming dissent, and treating mistakes as learning opportunities",
+        "Making all technical decisions behind closed doors",
+        "Discouraging junior members from speaking in design reviews"
+      ],
+      "explanation": "Modeling vulnerability and rewarding constructive dissent encourages open risk-sharing and innovation.",
+      "correct_answer": "Admitting their own uncertainties, welcoming dissent, and treating mistakes as learning opportunities"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Negotiating Deadlines with Clients",
+      "statement": "A client demands an unrealistic launch date that would compromise core reliability. How should you handle the negotiation?",
+      "options": [
+        "Promise the date and plan to deliver an unstable product",
+        "Acknowledge their business driver, explain the reliability risks, and propose a phased launch (MVP on date, full scope after)",
+        "Refuse to speak with the client",
+        "Agree to the date and stop testing"
+      ],
+      "explanation": "Phased delivery aligns with the client's business urgency while protecting product quality.",
+      "correct_answer": "Acknowledge their business driver, explain the reliability risks, and propose a phased launch (MVP on date, full scope after)"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Inclusive Decision Making",
+      "statement": "In a global remote meeting, two vocal members dominate while quieter colleagues in another timezone stay silent. As facilitator, what should you do?",
+      "options": [
+        "End the meeting early once the vocal members agree",
+        "Explicitly invite input from quieter participants and provide an async channel for follow-up thoughts",
+        "Mute the vocal members permanently",
+        "Ignore timezone differences"
+      ],
+      "explanation": "Active facilitation and async input channels ensure diverse perspectives are heard.",
+      "correct_answer": "Explicitly invite input from quieter participants and provide an async channel for follow-up thoughts"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Burnout Prevention and Delegation",
+      "statement": "As a senior team lead, you notice you are becoming a bottleneck because you review every minor detail yourself. What is the healthiest adjustment?",
+      "options": [
+        "Work 14-hour days to keep up",
+        "Establish clear quality checklists, delegate ownership to capable teammates, and focus on high-leverage reviews",
+        "Stop reviewing anything at all",
+        "Ask everyone to pause their work"
+      ],
+      "explanation": "Clear standards and effective delegation scale team throughput and prevent burnout.",
+      "correct_answer": "Establish clear quality checklists, delegate ownership to capable teammates, and focus on high-leverage reviews"
+    }
+  ]
+}

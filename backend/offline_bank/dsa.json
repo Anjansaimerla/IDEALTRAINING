@@ -1,0 +1,258 @@
+{
+  "section": "Subject",
+  "subject": "DSA",
+  "questions": [
+    {
+      "difficulty": "Easy",
+      "title": "Binary Search Time Complexity",
+      "statement": "What is the worst-case time complexity of Binary Search on a sorted array of `n` elements?",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+      "explanation": "Binary search halves the search interval at each step, taking at most log2(n) + 1 comparisons: O(log n).",
+      "correct_answer": "O(log n)"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Stack LIFO Principle",
+      "statement": "If elements 1, 2, 3, 4 are pushed onto a Stack in that order, in what order are they popped?",
+      "options": ["1, 2, 3, 4", "4, 3, 2, 1", "2, 1, 4, 3", "4, 1, 2, 3"],
+      "explanation": "A Stack follows Last-In, First-Out (LIFO), so 4 is popped first and 1 last.",
+      "correct_answer": "4, 3, 2, 1"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Queue Data Structure BFS",
+      "statement": "Which data structure is standardly used to implement Breadth-First Search (BFS) on a graph?",
+      "options": ["Stack", "Queue", "Priority Queue (always)", "Disjoint Set"],
+      "explanation": "BFS explores vertices level by level in FIFO order using a Queue.",
+      "correct_answer": "Queue"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Singly Linked List Insertion Head",
+      "statement": "What is the time complexity of inserting a new node at the head of a singly linked list?",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n^2)"],
+      "explanation": "Inserting at the head only updates the new node's `next` pointer and the `head` reference: O(1).",
+      "correct_answer": "O(1)"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "BST Inorder Traversal",
+      "statement": "Which traversal of a Binary Search Tree (BST) visits nodes in non-decreasing sorted order?",
+      "options": ["Preorder", "Inorder", "Postorder", "Level-order"],
+      "explanation": "Inorder traversal (Left -> Root -> Right) visits every node in sorted order for a valid BST.",
+      "correct_answer": "Inorder"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Merge Sort Worst Case",
+      "statement": "What is the worst-case time complexity of Merge Sort?",
+      "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"],
+      "explanation": "Merge Sort always splits the array in half and merges in linear time: T(n) = 2T(n/2) + O(n) = O(n log n).",
+      "correct_answer": "O(n log n)"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Hash Table Average Lookup",
+      "statement": "Under uniform hashing and bounded load factor, what is the average-case lookup complexity in a hash table?",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+      "explanation": "With a good hash function and load factor < 1, expected bucket chain length is O(1).",
+      "correct_answer": "O(1)"
+    },
+    {
+      "difficulty": "Easy",
+      "title": "Valid Parentheses Data Structure",
+      "statement": "Which data structure is most suitable for checking whether brackets `({[]})` in an expression are balanced?",
+      "options": ["Queue", "Stack", "Binary Heap", "Trie"],
+      "explanation": "A Stack matches each closing bracket with the most recent unmatched opening bracket in O(n) time.",
+      "correct_answer": "Stack"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "QuickSort Worst Case Pivot",
+      "statement": "When does standard QuickSort degrade to O(n^2) time complexity?",
+      "options": [
+        "When the array has all distinct elements",
+        "When the chosen pivot is consistently the smallest or largest element (e.g., already sorted with first/last pivot)",
+        "When the array size is a power of 2",
+        "QuickSort is always O(n log n)"
+      ],
+      "explanation": "Unbalanced partitions of sizes 0 and n-1 at every step yield T(n) = T(n-1) + O(n) = O(n^2).",
+      "correct_answer": "When the chosen pivot is consistently the smallest or largest element (e.g., already sorted with first/last pivot)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Cycle Detection Floyd Tortoise Hare",
+      "statement": "What are the time and extra space complexities of Floyd's cycle-detection algorithm on a linked list?",
+      "options": [
+        "O(n) time and O(n) space",
+        "O(n) time and O(1) space",
+        "O(n log n) time and O(1) space",
+        "O(n^2) time and O(1) space"
+      ],
+      "explanation": "Using a slow (1x) and fast (2x) pointer detects cycles in O(n) time using only O(1) auxiliary space.",
+      "correct_answer": "O(n) time and O(1) space"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Build Heap Time Complexity",
+      "statement": "What is the tightest time complexity to build a binary heap from an unsorted array of `n` elements using bottom-up heapify?",
+      "options": ["O(n)", "O(n log n)", "O(log n)", "O(n^2)"],
+      "explanation": "Bottom-up heapify (Floyd's algorithm) takes O(n) time because most nodes are near the leaves with small sift-down heights.",
+      "correct_answer": "O(n)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Kahn Algorithm Topological Sort",
+      "statement": "Which graph property is required for a valid Topological Sort to exist?",
+      "options": [
+        "The graph must be undirected",
+        "The graph must be a Directed Acyclic Graph (DAG)",
+        "All edge weights must be positive",
+        "The graph must be complete"
+      ],
+      "explanation": "Only Directed Acyclic Graphs (DAGs) have a linear ordering of vertices where every directed edge u -> v has u before v.",
+      "correct_answer": "The graph must be a Directed Acyclic Graph (DAG)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "LRU Cache Data Structures",
+      "statement": "Which combination of data structures gives O(1) `get` and O(1) `put` for an LRU Cache?",
+      "options": [
+        "Array + Stack",
+        "Hash Map + Doubly Linked List",
+        "Min-Heap + Binary Search Tree",
+        "Singly Linked List + Queue"
+      ],
+      "explanation": "A Hash Map provides O(1) key lookup to nodes, and a Doubly Linked List supports O(1) node removal and move-to-front.",
+      "correct_answer": "Hash Map + Doubly Linked List"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Sliding Window Maximum",
+      "statement": "Which data structure solves the Sliding Window Maximum problem of size `k` over an array of length `n` in O(n) time?",
+      "options": [
+        "Monotonic Decreasing Deque",
+        "Binary Search Tree",
+        "Adjacency Matrix",
+        "Trie"
+      ],
+      "explanation": "A monotonic deque pushes/pops each index at most once, maintaining the window maximum at the front in O(n) total time.",
+      "correct_answer": "Monotonic Decreasing Deque"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Trie Prefix Search Complexity",
+      "statement": "What is the time complexity to search for a word of length `L` in a Trie containing `N` words?",
+      "options": ["O(N)", "O(L)", "O(N log L)", "O(L log N)"],
+      "explanation": "A Trie traverses one character per level, taking O(L) time independent of the total number of stored words `N`.",
+      "correct_answer": "O(L)"
+    },
+    {
+      "difficulty": "Medium",
+      "title": "Kadane Maximum Subarray",
+      "statement": "What problem does Kadane's algorithm solve in O(n) time and O(1) space?",
+      "options": [
+        "Longest Increasing Subsequence",
+        "Maximum Sum Contiguous Subarray",
+        "0/1 Knapsack",
+        "Shortest Path in DAG"
+      ],
+      "explanation": "Kadane's algorithm tracks the maximum subarray sum ending at each index in a single O(n) pass.",
+      "correct_answer": "Maximum Sum Contiguous Subarray"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Dijkstra Negative Edge Limitation",
+      "statement": "Why can Dijkstra's algorithm fail on graphs with negative edge weights?",
+      "options": [
+        "Priority queues cannot store negative numbers",
+        "Once a vertex is popped as settled, Dijkstra assumes its distance is final, which negative edges later can violate",
+        "It enters an infinite loop on all graphs",
+        "It requires an adjacency matrix"
+      ],
+      "explanation": "Dijkstra's greedy invariant relies on non-negative edge weights so paths only grow; negative edges allow cheaper paths via later nodes.",
+      "correct_answer": "Once a vertex is popped as settled, Dijkstra assumes its distance is final, which negative edges later can violate"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Union Find Path Compression",
+      "statement": "With both Union by Rank and Path Compression, what is the amortized time per operation of Disjoint Set Union (DSU) over `m` operations on `n` elements?",
+      "options": ["O(log n)", "O(alpha(n)) (inverse Ackermann)", "O(n)", "O(log* n) strictly"],
+      "explanation": "Combining union by rank/size with path compression yields O(alpha(n)) amortized time per operation, which is effectively constant.",
+      "correct_answer": "O(alpha(n)) (inverse Ackermann)"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Segment Tree Range Query Update",
+      "statement": "What are the time complexities of a point update and a range query on a Segment Tree of size `n`?",
+      "options": [
+        "O(1) update, O(n) query",
+        "O(log n) update, O(log n) query",
+        "O(n) update, O(1) query",
+        "O(log^2 n) update, O(n) query"
+      ],
+      "explanation": "A Segment Tree has height O(log n) and visits at most O(log n) nodes per point update or range query.",
+      "correct_answer": "O(log n) update, O(log n) query"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "KMP Pattern Matching Complexity",
+      "statement": "What is the worst-case time complexity of the Knuth-Morris-Pratt (KMP) string matching algorithm for text length `n` and pattern length `m`?",
+      "options": ["O(n * m)", "O(n + m)", "O(n log m)", "O(m^2)"],
+      "explanation": "KMP precomputes the LPS (prefix) array in O(m) and scans the text without backtracking in O(n), totaling O(n + m).",
+      "correct_answer": "O(n + m)"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "0-1 Knapsack Space Optimization",
+      "statement": "In the 1D DP space-optimized solution for 0/1 Knapsack with capacity `W`, why must the capacity loop iterate backwards from `W` down to `weight[i]`?",
+      "options": [
+        "To sort items by weight",
+        "To prevent reusing the same item multiple times in the same row (which would solve Unbounded Knapsack)",
+        "To avoid integer overflow",
+        "Backwards is only for cache locality"
+      ],
+      "explanation": "Iterating backwards ensures `dp[w - weight[i]]` still holds the previous item's state rather than the current item's updated state.",
+      "correct_answer": "To prevent reusing the same item multiple times in the same row (which would solve Unbounded Knapsack)"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Tarjan Bridges and Articulation",
+      "statement": "In Tarjan's DFS algorithm for an undirected graph, when is a tree edge `(u, v)` a bridge?",
+      "options": [
+        "When `low[v] == disc[u]`",
+        "When `low[v] > disc[u]`",
+        "When `disc[v] < disc[u]`",
+        "When `v` has degree 2"
+      ],
+      "explanation": "If `low[v] > disc[u]`, no back-edge from `v`'s subtree reaches `u` or any ancestor of `u`, so `(u, v)` is a bridge.",
+      "correct_answer": "When `low[v] > disc[u]`"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "Bellman Ford Negative Cycle",
+      "statement": "How does the Bellman-Ford algorithm detect a negative-weight cycle reachable from the source in a graph with `V` vertices?",
+      "options": [
+        "If any edge can still be relaxed on the V-th iteration after V-1 passes",
+        "If the priority queue becomes empty",
+        "If any vertex has in-degree 0",
+        "If the total weight of all edges is negative"
+      ],
+      "explanation": "Shortest simple paths have at most V-1 edges; any further relaxation on the V-th pass proves a negative cycle exists.",
+      "correct_answer": "If any edge can still be relaxed on the V-th iteration after V-1 passes"
+    },
+    {
+      "difficulty": "Hard",
+      "title": "AVL vs Red Black Tree",
+      "statement": "Why do standard library ordered maps (like `std::map` or `TreeMap`) typically prefer Red-Black trees over AVL trees?",
+      "options": [
+        "Red-Black trees have smaller node height",
+        "Red-Black trees require fewer rotations on insertions and deletions (O(1) amortized rotations)",
+        "AVL trees do not support range queries",
+        "Red-Black trees are O(1) lookup"
+      ],
+      "explanation": "Red-Black trees have slightly looser height balance than AVL trees, trading a small constant factor in lookup for faster updates.",
+      "correct_answer": "Red-Black trees require fewer rotations on insertions and deletions (O(1) amortized rotations)"
+    }
+  ]
+}
