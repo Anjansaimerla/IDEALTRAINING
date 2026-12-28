@@ -357,6 +357,48 @@ def _subject_seed_path(subject: str) -> Path | None:
     return OFFLINE_BANK_DIR / filename
 
 
+def get_offline_bank_counts() -> dict[str, int]:
+    """Return total question counts stored in each subject-wise offline JSON file."""
+    counts: dict[str, int] = {}
+    for cat in ALL_CURRICULUM_CATEGORIES:
+        path = _subject_seed_path(cat)
+        if path is None or not path.exists():
+            counts[cat] = 0
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            counts[cat] = len(payload.get("questions") or [])
+        except Exception:
+            counts[cat] = 0
+    return counts
+
+
+def sync_offline_bank_to_db(
+    db: Session,
+    category: str | None = None,
+    round_number: int | None = None,
+) -> dict[str, Any]:
+    """Idempotently load subject-wise offline JSON questions into PostgreSQL."""
+    if category:
+        if category in ("Aptitude", "Soft Skills"):
+            cats = [category]
+        else:
+            cats = [normalize_technical_subject(category)]
+    else:
+        cats = list(ALL_CURRICULUM_CATEGORIES)
+
+    rounds = (round_number,) if round_number in (1, 2, 3) else (1, 2, 3)
+    loaded_total = 0
+    details: list[dict[str, Any]] = []
+    for cat in cats:
+        sec = "Aptitude" if cat == "Aptitude" else ("Soft Skills" if cat == "Soft Skills" else "Subject")
+        for r in rounds:
+            qs = load_offline_seed_for_section(db=db, section=sec, subject=cat, round_number=r)
+            loaded_total += len(qs)
+            details.append({"category": cat, "round": r, "available": len(qs)})
+    return {"loaded_or_available": loaded_total, "details": details}
+
+
 def save_questions_to_subject_bank(
     section: str,
     subject: str,

@@ -2179,6 +2179,7 @@ async function loadAdminCacheTab(filterSubject = null) {
         <tr>
           <td><strong>${escapeHtml(r.category)}</strong></td>
           <td><span class="pill pill-muted">${escapeHtml(r.section)}</span></td>
+          <td class="mono tabular">${r.offline_bank_count ?? 0}</td>
           <td class="mono tabular">${r.total_cached}</td>
           <td class="mono tabular">${r.used_in_exams}</td>
           <td class="mono tabular"><strong>${r.fresh_available}</strong></td>
@@ -2221,6 +2222,22 @@ async function loadAdminCacheTab(filterSubject = null) {
     });
   } catch (err) {
     showToast(err.message, "error");
+  }
+}
+
+async function handleSyncOfflineBank() {
+  const btn = $("cache-seed-offline-btn");
+  try {
+    btn.disabled = true;
+    btn.textContent = "Syncing...";
+    const res = await apiFetch("/api/admin/cache/seed-offline", { method: "POST" });
+    showToast(`Offline bank synced into PostgreSQL (${res.loaded_or_available} ready).`, "success");
+    await loadAdminCacheTab();
+  } catch (err) {
+    showToast(err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Sync Offline Bank";
   }
 }
 
@@ -2809,6 +2826,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("cache-topup-form").addEventListener("submit", handleCacheTopup);
   $("cache-refresh-btn").addEventListener("click", () => loadAdminCacheTab());
+  $("cache-seed-offline-btn").addEventListener("click", handleSyncOfflineBank);
   $("bulk-upload-btn").addEventListener("click", handleBulkUpload);
 
   $("adm-lb-exam-filter").addEventListener("change", loadAdminLeaderboard);

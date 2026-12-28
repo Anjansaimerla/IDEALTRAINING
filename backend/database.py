@@ -313,6 +313,8 @@ def init_db() -> None:
                         ref_dt = stu.created_at or utc_now()
                         stu.cohort_start_year = compute_cohort_start_year(int(yr), ref_dt)
                     db.commit()
+                from backend.question_generator import sync_offline_bank_to_db
+                sync_offline_bank_to_db(db)
             finally:
                 db.close()
         finally:

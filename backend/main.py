@@ -40,8 +40,10 @@ from backend.question_generator import (
     _statement_hash,
     ensure_cbt_sections,
     ensure_questions_for_section,
+    get_offline_bank_counts,
     normalize_technical_subject,
     save_questions_to_subject_bank,
+    sync_offline_bank_to_db,
 )
 from backend.utils import (
     calculate_academic_year,
@@ -1705,7 +1707,11 @@ def get_cache_stats(
     db: Session = Depends(get_db),
 ):
     all_access = db.query(ExamStudentAccess.assigned_question_ids).all()
-    used_ids = {qid for (qids,) in all_access for qid in (qids or [])}
+    all_extra = db.query(Exam.extra_pool_question_ids).all()
+    used_ids = {qid for (qids,) in all_access for qid in (qids or [])} | {
+        qid for (qids,) in all_extra for qid in (qids or [])
+    }
+    offline_counts = get_offline_bank_counts()
     stats = []
     for cat in ALL_CURRICULUM_CATEGORIES:
         sec = "Aptitude" if cat == "Aptitude" else ("Soft Skills" if cat == "Soft Skills" else "Subject")
@@ -1725,12 +1731,28 @@ def get_cache_stats(
             {
                 "category": cat,
                 "section": sec,
+                "offline_bank_count": offline_counts.get(cat, 0),
                 "total_cached": total,
                 "used_in_exams": used,
                 "fresh_available": max(0, total - used),
             }
         )
     return stats
+
+
+@app.post("/api/admin/cache/seed-offline")
+def seed_offline_cache(
+    category: str | None = Query(None),
+    round_number: int | None = Query(None, ge=1, le=3),
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Sync subject-wise offline JSON question banks into PostgreSQL (zero LLM calls)."""
+    try:
+        res = sync_offline_bank_to_db(db=db, category=category, round_number=round_number)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    return res
 
 
 @app.post("/api/admin/cache/topup")

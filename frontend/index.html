@@ -545,9 +545,12 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">8-Category Cache Health</h2>
-                <p class="card-sub">Live counts of total cached, used, and fresh remaining questions</p>
+                <p class="card-sub">Live counts of subject-wise offline bank, PostgreSQL cache, used, and fresh questions</p>
               </div>
-              <button id="cache-refresh-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+              <div class="inline-controls">
+                <button id="cache-seed-offline-btn" class="btn btn-primary btn-sm" type="button">Sync Offline Bank</button>
+                <button id="cache-refresh-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+              </div>
             </div>
             <div class="table-wrap mb-2">
               <table class="data-table">
@@ -555,6 +558,7 @@
                   <tr>
                     <th>Category</th>
                     <th>Section</th>
+                    <th>Offline Bank</th>
                     <th>Total Cached</th>
                     <th>Used in Exams</th>
                     <th>Fresh Available</th>
