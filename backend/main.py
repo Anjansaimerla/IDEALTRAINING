@@ -1657,20 +1657,7 @@ def get_exam_questions(
         q_map = {q.id: q for q in db.query(Question).filter(Question.id.in_(assigned_ids)).all()}
         qs = [q_map[qid] for qid in assigned_ids if qid in q_map]
     else:
-        difficulty = ROUND_DIFFICULTY_MAP[exam.round_number]
-        qs = (
-            db.query(Question)
-            .filter(
-                Question.difficulty == difficulty,
-                (
-                    ((Question.section == "Aptitude") & (Question.subject == "Aptitude"))
-                    | ((Question.section == "Soft Skills") & (Question.subject == "Soft Skills"))
-                    | ((Question.section == "Subject") & (Question.subject == exam.subject))
-                ),
-            )
-            .order_by(Question.section.asc(), Question.id.asc())
-            .all()
-        )
+        qs = []
     return [
         {
             "id": q.id,
