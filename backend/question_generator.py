@@ -92,7 +92,6 @@ SYLLABUS_RULES: dict[str, str] = {
 }
 
 MAX_BATCH_SIZE = 12
-MAX_GENERATION_ROUNDS = 40
 REQUEST_TIMEOUT_SEC = 20.0
 
 OFFLINE_BANK_DIR = Path(__file__).resolve().parent / "offline_bank"
@@ -584,7 +583,8 @@ def _generate_shortfall_via_llm(
 
     avoid_titles = list(existing_titles)
     added: list[Question] = []
-    max_rounds = min(MAX_GENERATION_ROUNDS, max(4, (shortfall // MAX_BATCH_SIZE) + 4))
+    # Scale rounds dynamically to the exact shortfall (n*a, n*s, n*x) with a small retry buffer
+    max_rounds = ((shortfall + MAX_BATCH_SIZE - 1) // MAX_BATCH_SIZE) + 4
     rounds_done = 0
 
     while len(added) < shortfall and rounds_done < max_rounds:
